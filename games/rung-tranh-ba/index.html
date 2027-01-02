@@ -386,7 +386,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <script>/* màn chờ che kín cho tới khi trang đầu đủ chữ, đủ hình; các file dưới đây đứng sau nó để màn chờ hiện ngay */ try { const c = document.querySelector('#loading .ld-c'), h = location.hash; if (!h && sessionStorage.getItem('rtb-van')) c.textContent = 'Đang vào lại ván…'; else if (h === '#go-create') c.textContent = 'Đang mở phòng…'; } catch (e){}</script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
-<script src="../../core/room.js?v=4"></script>
+<script src="../../core/room.js?v=635"></script>
 <script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/bots.js?v=1"></script>
 <div id="top"><span id="chip_cat"></span><span id="chip_bird"></span><span id="chip_wood"></span><span id="chip_vag"></span><span id="chipRound"></span><button type="button" id="lenh" ></button></div>
@@ -399,7 +399,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <div id="dice"></div>
 <div id="over"><div class="box" role="dialog" aria-labelledby="overT"><div class="hinh" id="overI"></div><div class="noi"><h1 id="overT"></h1><div id="overP"></div><div class="nut3"><button class="primary" id="again">Chơi lại</button><button type="button" id="overMoi">Tạo phòng mới</button><button type="button" id="overThoat">Thoát game</button></div></div></div></div>
 
-<script src="../../core/account.js?v=624"></script>
+<script src="../../core/account.js?v=635"></script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -3453,6 +3453,7 @@ function netStatus(){
   if(room.lastListing!==key){room.lastListing=key;room.announce(a)}
 }
 function unbindNet(){
+  xoaPhong();
   ++netEpoch;const r=NET.room;NET.room=null;netStatus();if(r)r.leave();
 }
 function cleanInvite(){
@@ -3460,18 +3461,35 @@ function cleanInvite(){
   for(const k of ['iv','to','exp','rid'])q.delete(k);
   history.replaceState(null,'',location.pathname+(q.size?'?'+q:''));
 }
-async function netJoin(code, host, invitation=false){
-  if(NET.room||!/^\d{4}$/.test(code))return;
+/* ---------- PHÒNG CHỜ SAU KHI TẢI LẠI TRANG ----------
+   Ở phòng chờ chưa có bản ghi ván (rtb-van) nên trước đây tải lại trang là rơi sang màn chơi với máy. Nay nhớ phòng theo từng tab:
+   tải lại thì về đúng mã, đúng phiên, đúng vai chủ/khách; mở mới trò chơi thì chỉ hiện nút, không tự kéo vào phòng. */
+const PHK='rtb-phong';
+const TAILAI=(()=>{ try{ return !!document.wasDiscarded||/^(reload|back_forward)$/.test(window.performance.getEntriesByType('navigation')[0].type); }catch(e){ return true; } })();
+function luuPhong(){ if(!NET.room||NET.on||NET.started)return; const me=(netPeers().find(x=>x.me)||{p:{}}).p;
+  try{ sessionStorage.setItem(PHK,JSON.stringify({code:NET.code,rid:NET.room.session,host:!!NET.host,pid:NET.room.id,bots:NBL,map:NET.map,fac:me.fac||null,ft:me.ft||0,owner:ownerId(),t:Date.now()})); }catch(e){} }
+function docPhong(){ try{ const v=JSON.parse(sessionStorage.getItem(PHK)||'null'); if(v&&/^[A-Z0-9]{4,6}$/.test(v.code)&&v.rid&&(v.owner===ownerId()||v.owner===localStorage.getItem('pbg-id'))&&Date.now()-v.t<30*60e3)return v; }catch(e){} return null; }
+function xoaPhong(){ try{ sessionStorage.removeItem(PHK); }catch(e){} }
+/* biết chắc tài khoản nào đang đăng nhập rồi mới so lời mời (Firebase trên mạng yếu trả lời sau vài giây) */
+const choTK=ms=>new Promise(ok=>{ const t=Date.now(); (function w(){ const P=window.PBG; if(P&&(P.authKnown||P.fbFail)||Date.now()-t>ms)ok(); else setTimeout(w,120); })(); });
+async function netJoin(code, host, invitation=false, lai=null, lan=0){
+  if(NET.room||!/^[A-Z0-9]{4,6}$/.test(code))return;
   const ticket=++netEpoch;
   let room;
   if (typeof PeerRoom === 'undefined'){ NET.err = 'Chưa tải được thư viện phòng.'; menuStep('online'); return; }
   NET.err = 'Đang kết nối…'; NET.step = 'online'; menuStep('online');
   try {
-    room = await PeerRoom.join('rtb3d-' + code, {game:'rung-tranh-ba',host});
+    const q=new URLSearchParams(location.search);
+    if(invitation&&q.has('iv')){ await choTK(15000); if(ticket!==netEpoch)return; }
+    room = await PeerRoom.join('rtb3d-' + code, {game:'rung-tranh-ba',host,session:lai&&host?lai.rid:undefined});
     if(ticket!==netEpoch)return room.leave();
+    /* mở lại phòng chờ của mình mà phòng đã có chủ khác (đã trao quyền): vào như khách */
+    if(host&&lai&&room.peers().some(x=>!x.sameTab&&x.presence.host&&x.peer!==lai.pid)){ room.leave(); return netJoin(code,false,false,lai); }
+    /* chủ phòng tự tạo mà mã đang có phòng khác dùng: bốc mã khác, không để hai phòng chung một mã */
+    if(host&&!lai&&room.taken&&room.taken()&&lan<5){ room.leave(); return netJoin(String(Math.floor(1000+Math.random()*9000)),true,false,null,lan+1); }
     if(!room.waitHost)throw Error('Cần cập nhật app để vào phòng.');
     if(!host){
-      const q=new URLSearchParams(location.search),expected=invitation?q.get('rid'):null;
+      const expected=invitation&&q.has('iv')?q.get('rid'):lai?lai.rid:null;
       const h=await room.waitHost(p=>p.host&&(!expected||p._room===expected));
       if(ticket!==netEpoch)return room.leave();
       if(!h)throw Error('Phòng đã đóng hoặc chủ phòng đang mất kết nối.');
@@ -3488,14 +3506,15 @@ async function netJoin(code, host, invitation=false){
         if(room.peers().some(x=>!x.sameTab&&(x.presence.sid||x.peer)===v.sid))throw Error('Chỗ này đang mở ở thiết bị khác.');
         room.leave();cleanInvite();return vaoLai(v);
       }
-      if(room.peers().filter(x=>!x.sameTab).length>=4)throw Error('Phòng đã đầy.');
+      if(room.peers().filter(x=>!x.sameTab&&!(lai&&x.peer===lai.pid)).length>=4)throw Error('Phòng đã đầy.');
     }
     if(invitation)cleanInvite();
     RCHAT = []; NET.room = room; NET.id = room.id; NET.code = code; NET.host = host; NET.err = ''; NET.started = false; NET.map = NET.mapLai || RMAP; NET.mapLai = null;
-    await room.presence({nm: netName(room.id), fac: null, ft: 0, host: host ? 1 : 0, acts: [], rv: LUATV, map: NET.map});
+    if(lai&&host){ NBL=Array.isArray(lai.bots)?lai.bots.slice(0,3):[]; NET.map=bdOK(lai.map); }
+    await room.presence(Object.assign({nm: netName(room.id), fac: lai&&FACS.includes(lai.fac)?lai.fac:null, ft: lai&&lai.fac?lai.ft||0:0, host: host ? 1 : 0, acts: [], rv: LUATV, map: NET.map}, lai&&host?{bots:NBL,botn:rzNames().slice(0,NBL.length)}:{}));
     room.onPeers(()=>{if(NET.room===room)netOnPeers()});
     NET.step = 'room'; menuStep('room');
-  } catch (e){ if(room)room.leave();if(ticket!==netEpoch)return;
+  } catch (e){ if(room)room.leave();if(ticket!==netEpoch)return; xoaPhong();
     NET.err = 'Không vào được phòng: ' + String(e.message||e).replace(/[<>&]/g,''); NET.room = null; menuStep('online'); }
 }
 function netOnPeers(){
@@ -3569,7 +3588,7 @@ function netRoom(){
       xfer: d => { PBGroom.ask('Trao quyền chủ phòng cho ' + d.n + '?', 'Trao quyền', () => { NET.host = false; NET.room.presence({host: 0, xfer: {id: d.pid, t: Date.now(), bots: NBL, map: NET.map}}); netRoom(); }); },
       'm:map': d => { if (!NET.host || !BDO[d.v]) return; if (d.v !== 'thuong' && netPeers().some(x => !x.me && (+x.p.rv || 1) < 8)) return toast('Có người trong phòng đang dùng bản cũ, nhờ họ tải lại trang để chơi bản đồ mùa đông'); NET.map = RMAP = d.v; try { localStorage.setItem('rtb-map', RMAP); } catch (e){} NET.room.presence({map: NET.map}); netRoom(); },
       home: roomLeave, 'm:leave': roomLeave, 'm:snd': () => { auInit(); setSound(!AU.on); netRoom(); }, 'm:guide': () => window.open('luat.html', '_blank')});
-  netStatus();PBGroom.invite();
+  netStatus();luuPhong();PBGroom.invite();
   const f = document.querySelector('#lroom .chatForm'); if (f && !f._b){ f._b = 1; f.onsubmit = e => { e.preventDefault(); const i = f.querySelector('input'); if (roomSay(i.value)) i.value = ''; i.focus({preventScroll: true}); }; }
   roomChat();
 }
@@ -3579,7 +3598,8 @@ function roomShare(){ const u = location.origin + location.pathname+'#p-'+NET.co
 function roomLeave(){ PBGroom.ask('Rời phòng ' + NET.code + '?', 'Rời phòng', () => netClick('leave')); }
 function netClick(a){
   if (a === 'mk') return netJoin(String(Math.floor(1000 + Math.random() * 9000)), true);
-  if (a === 'jn'){ const v = ((document.getElementById('rcode') || {}).value || '').trim(); if (!/^\d{4}$/.test(v)){ NET.err = 'Nhập đủ 4 số của mã phòng.'; return menuStep('online'); } return netJoin(v, false); }
+  if (a === 'lai'){ const v=docPhong(); if(v)return netJoin(v.code,v.host,false,v); xoaPhong(); return menuStep('home'); }
+  if (a === 'jn'){ const v = ((document.getElementById('rcode') || {}).value || '').trim().toUpperCase(); if (!/^[A-Z0-9]{4,6}$/.test(v)){ NET.err = 'Nhập đủ 4 số của mã phòng.'; return menuStep('online'); } return netJoin(v, false); }
   if (!NET.room) return;
   if (a.startsWith('f:')){ const f = a.slice(2), o = netOwners()[f];
     if (o && o.id !== NET.id) return toast('Phe này có người chọn rồi');
@@ -3599,7 +3619,7 @@ function netHostStart(){
   NET.room.presence(st.rv > 1 ? {start2: st} : {start: st}); netBegin(st);      // máy bản cũ vào xem sau không hiểu start2 nên đứng ngoài, không xem ván sai
 }
 function netBegin(st, lai){
-  if (NET.started) return; NET.started = true; NET.st = st; NET.log = lai ? lai.log : [];
+  if (NET.started) return; NET.started = true; xoaPhong(); NET.st = st; NET.log = lai ? lai.log : [];
   NET.fac = FACS.find(f => st.seats[f] === NET.id) || null; NET.on = true; NET.rv = st.rv || 1; NET.applied = 0; NET.acts = lai ? lai.acts : []; NET.seats = st.seats; Object.keys(TENP).forEach(k => delete TENP[k]);
   NET.room.presence({acts: NET.acts,seed:st.seed});
   window.__seed = st.seed;
@@ -3662,7 +3682,7 @@ const VANK = 'rtb-van:', VANH = 6 * 3600e3;
 function ghiVan(){
   if (!NET.on || !NET.fac || !NET.st || S.over) return;
   const k = VANK + NET.code + ':' + NET.id, me = (netPeers().find(x => x.me) || {p: {}}).p;
-  try { localStorage.setItem(k, JSON.stringify({owner:ownerId(),rid:NET.room.session,code: NET.code, sid: NET.id, host: NET.host, nm: me.nm, ft: me.ft, bots: me.bots, botn: me.botn, st: NET.st, acts: NET.acts, log: NET.log, ten: TENP, t: Date.now()})); sessionStorage.setItem('rtb-van', k); localStorage.setItem('rtb-last',k); } catch (e){}
+  try { localStorage.setItem(k, JSON.stringify({owner:ownerId(),rid:NET.room.session,pid:NET.room.id,code: NET.code, sid: NET.id, host: NET.host, nm: me.nm, ft: me.ft, bots: me.bots, botn: me.botn, st: NET.st, acts: NET.acts, log: NET.log, ten: TENP, t: Date.now()})); sessionStorage.setItem('rtb-van', k); localStorage.setItem('rtb-last',k); } catch (e){}
 }
 function xoaVan(){ try { const k = sessionStorage.getItem('rtb-van'); if (k){ if(localStorage.getItem('rtb-last')===k)localStorage.removeItem('rtb-last');localStorage.removeItem(k); sessionStorage.removeItem('rtb-van'); } } catch (e){} }
 /* rời phòng giữa ván: ván đó là của cả phòng, không được mở tiếp một mình (mất phòng thì máy tưởng cả bốn phe đều do mình cầm, hiện nút của phe khác).
@@ -3670,7 +3690,7 @@ function xoaVan(){ try { const k = sessionStorage.getItem('rtb-van'); if (k){ if
 const vanPhong = () => !NET.on && !!NET.van;
 function giuVe(){ try { NET.veLai = sessionStorage.getItem('rtb-van'); sessionStorage.removeItem('rtb-van'); } catch (e){ NET.veLai = null; } }
 function veLai(){ try { sessionStorage.setItem('rtb-van', NET.veLai); history.replaceState(null, '', location.pathname + location.search); } catch (e){ return; } cheVao('Đang vào lại ván…'); henThat(() => location.reload(), 300); }
-function docVan(k){ try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && (v.owner?v.owner===ownerId():k===sessionStorage.getItem('rtb-van')) && v.st && v.st.seats && Object.values(v.st.seats).includes(v.sid) && Array.isArray(v.log) && Array.isArray(v.acts) && /^\d{4}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now() - v.t < VANH) return v; } catch (e){} return null; }
+function docVan(k){ try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && (v.owner?v.owner===ownerId():k===sessionStorage.getItem('rtb-van')) && v.st && v.st.seats && Object.values(v.st.seats).includes(v.sid) && Array.isArray(v.log) && Array.isArray(v.acts) && /^[A-Z0-9]{4,6}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now() - v.t < VANH) return v; } catch (e){} return null; }
 /* đóng hẳn app rồi mở lại: gõ đúng mã phòng thì cũng về lại chỗ cũ, trừ khi chỗ đó đang có người ngồi (mở ở tab khác) */
 function veCho(st){
   let k = null; try { const ai = v => netPeers().find(p => !p.me && p.id === v.sid), L = Object.keys(localStorage).filter(x => x.startsWith(VANK + NET.code + ':')).map(x => [x, docVan(x)]).filter(([, v]) => v && v.st.seed === st.seed), o = L.find(([, v]) => !ai(v)) || L.find(([, v]) => Date.now() - ai(v).t > 15000); k = o && o[0]; if (k) sessionStorage.setItem('rtb-van', k); } catch (e){ return false; }
@@ -3688,8 +3708,11 @@ async function vaoLai(v){
   let phong; NET.vao = true; cheVao('Đang vào lại ván…');
   try {
     phong = await PeerRoom.join('rtb3d-' + v.code, {game:'rung-tranh-ba',session:v.rid});
-    const witness=await phong.waitHost(p=>v.host?(p.seed===v.st.seed||p.start?.seed===v.st.seed||p.start2?.seed===v.st.seed):p.host);
-    const p=witness?.presence,st=p?.start2||p?.start;
+    const cung=p=>p.seed===v.st.seed||p.start?.seed===v.st.seed||p.start2?.seed===v.st.seed;
+    let witness=await phong.waitHost(p=>v.host?cung(p):p.host, v.host?16000:8000);
+    /* chủ phòng cũng đang mất mạng: người khác còn ngồi trong đúng ván, đúng phiên thì vẫn vào lại được */
+    if(!witness&&!v.host)witness=await phong.waitHost(p=>cung(p)&&!!v.rid&&p._room===v.rid&&Object.values(v.st.seats).includes(p.sid), 8000);
+    const p=witness?.presence,st=p?.start2||p?.start||(p&&!v.host&&!p.host&&cung(p)?v.st:undefined);
     if(!p||v.owner&&v.owner!==ownerId()||v.rid&&v.rid!==p._room||p.kick?.includes(v.sid)||
        (v.host?!Object.values(v.st.seats).includes(p.sid||witness.peer):st?.seed!==v.st.seed||!Object.values(st.seats).includes(v.sid))){
       phong.leave();throw Error('Không xác nhận được ván cũ. Phòng đã đóng hoặc người chơi khác đang mất mạng.');
@@ -3697,7 +3720,8 @@ async function vaoLai(v){
     if(v.host&&p.host&&st?.seed===v.st.seed){v.host=false;v.st=st;}
     if(!v.host)v.st=st;
     phong.session=p._room||v.rid||'';
-    if(phong.peers().some(x=>!x.sameTab&&(x.presence.sid||x.peer)===v.sid)) {phong.leave();throw Error('Ghế này đang mở ở thiết bị khác.');}
+    /* bản của chính trang này trước khi tải lại còn sót trên máy chủ thì bỏ qua; ghế đang mở thật ở máy khác thì vẫn chặn */
+    if(phong.peers().some(x=>!x.sameTab&&(x.presence.sid||x.peer)===v.sid&&!(TAILAI&&x.peer===v.pid)&&Date.now()-x.rxAt<15000)) {phong.leave();throw Error('Ghế này đang mở ở thiết bị khác.');}
     if(location.hash==='#go-resume')cleanInvite();
   }
   catch (e){ const d = cheVao('<div>Chưa xác nhận được phiên. Ván có thể đã kết thúc hoặc mất mạng.<br><br><button type="button" class="tbtn pri">Thử lại</button> <button type="button" class="tbtn">Về màn chính</button></div>'), [a, b] = d.querySelectorAll('button'); a.onclick = () => vaoLai(v); b.onclick = () => { NET.vao=false;giuVe(); d.remove(); showMenu(); }; return; }
@@ -3762,8 +3786,10 @@ function menuStep(st){
   if (st === 'home' || (st === 'online' && !NET.room && typeof PeerRoom !== 'undefined')){
     const live = gameStarted && S && !S.over && (!vanPhong() || !!(NET.veLai && docVan(NET.veLai)));
     const saved=docVan(sessionStorage.getItem('rtb-van')||localStorage.getItem('rtb-last'));
+    const pc=!saved&&!NET.room&&docPhong();
     h = `<div class="hp"><div class="anh">${['bird', 'cat', 'wood', 'vag'].map(f => `<img src="${IMG.ch[f]}" alt="" style="--c:${FAC[f].css}">`).join('')}</div><div class="ttl">Rừng Tranh Bá</div>${XOAYN}
       ${saved&&!NET.room?'<button class="big" data-m="resume-online">▶ Quay lại ván đang chơi</button>':live ? '<button class="big" data-m="resume">▶ Tiếp tục ván</button>' : ''}
+      ${pc?`<button class="big" data-m="n:lai">▶ Quay lại phòng ${pc.code}</button>`:''}
       <button class="big" data-m="n:mk">👥 Tạo phòng</button>
       <button data-m="bot"><img class="bi" src="../../core/img/bot/adventure-bot.webp" alt="" draggable="false">Chơi với máy</button>
       <div class="hp-join"><input id="rcode" inputmode="numeric" maxlength="4" placeholder="Mã phòng 4 số"><button data-m="n:jn">🔑 Vào</button></div>
@@ -5397,8 +5423,10 @@ renderer.setAnimationLoop(() => {
 
 if (!LITE) await loadSkins();
 fitCam(true); newGame();
-side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); const VANDO = (() => { try { const k = sessionStorage.getItem('rtb-van')||(location.hash==='#go-resume'?localStorage.getItem('rtb-last'):null); return k && (!location.hash||location.hash==='#go-resume') && typeof PeerRoom !== 'undefined' ? docVan(k) : null; } catch (e){ return null; } })(); if (VANDO) document.body.classList.add('inmenu'); else showMenu(); let doiPhong = null; { const gh = (location.hash || '').match(/^#go-(local|create|rules)$/); const dest=location.hash.match(/^#p-(\d{4})$/);
-  if(dest){netJoin(dest[1],false,true);doiPhong=()=>!!NET.room||!!NET.err&&NET.err!=='Đang kết nối…'}
+side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); const VANDO = (() => { try { const k = sessionStorage.getItem('rtb-van')||(location.hash==='#go-resume'?localStorage.getItem('rtb-last'):null); return k && (!location.hash&&TAILAI||location.hash==='#go-resume') && typeof PeerRoom !== 'undefined' ? docVan(k) : null; } catch (e){ return null; } })(); if (VANDO) document.body.classList.add('inmenu'); else showMenu(); let doiPhong = null; { const gh = (location.hash || '').match(/^#go-(local|create|rules)$/); const dest=location.hash.match(/^#p-([a-z0-9]{4,6})(?:~\d+)?$/i), mk=location.hash.match(/^#mk-([a-z0-9]{4,6})$/i), lai=!location.hash&&!VANDO&&!location.search.includes('iv=')?docPhong():null;
+  if(dest){netJoin(dest[1].toUpperCase(),false,true);doiPhong=()=>!!NET.room||!!NET.err&&NET.err!=='Đang kết nối…'}
+  else if(mk){ history.replaceState(null,'',location.pathname+location.search); netJoin(mk[1].toUpperCase(),true,false,null,9); doiPhong=()=>!!NET.room||!!NET.err&&NET.err!=='Đang kết nối…' } /* mã đã báo cho bạn bè trong nhóm chat, lịch hẹn: phải mở đúng mã đó */
+  else if(lai){ if(TAILAI){ netJoin(lai.code,lai.host,false,lai); doiPhong=()=>!!NET.room||!!NET.err&&NET.err!=='Đang kết nối…' } else menuStep('home'); }
   else if(gh){ if (gh[1] === 'local') menuStep('bot'); else if (gh[1] === 'create'){ const b = menuEl.querySelector('[data-m="n:mk"]'); if (b) b.click(); doiPhong = () => document.body.classList.contains('wroom') || (NET.err && NET.err !== 'Đang kết nối…'); } else menuStep('guide'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e){} } else if (!location.hash && !VANDO&&!location.search.includes('iv=')&&!docVan(localStorage.getItem('rtb-last'))) menuStep('bot'); }
 setTimeout(() => { if (gameStarted || paradeOn) return; try { startParade(); setTimeout(() => { if (paradeOn) stopParade(); }, 60000); } catch (e){ console.warn(e); } }, 1500);
 if (VANDO) vaoLai(VANDO); else moMan(doiPhong);

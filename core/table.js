@@ -39,7 +39,7 @@ const Table = (()=>{
   let PID=(()=>{ const u=ls.get('pbg-uid'); return u?uidPid(u):PID0; })();
   function syncPid(){ const P=window.PBG; if(!P||!P.authKnown) return; PID=P.user?uidPid(P.user.uid):PID0; }
   /* chờ biết chắc đã đăng nhập hay chưa (tối đa 4 giây) rồi mới vào phòng, để danh tính luôn đúng tài khoản */
-  function idReady(){ return new Promise(res=>{ const t0=Date.now(); (function w(){ const P=window.PBG; if(!P||P.authKnown||P.fbFail||Date.now()-t0>4000){ syncPid(); res(); } else setTimeout(w,120); })(); }); }
+  function idReady(ms=4000){ return new Promise(res=>{ const t0=Date.now(); (function w(){ const P=window.PBG; if(!P||P.authKnown||P.fbFail||Date.now()-t0>ms){ syncPid(); res(); } else setTimeout(w,120); })(); }); }
   const now=()=>Date.now()+OFFSET;
   const COLORS=['#ff5f8f','#8a5cf6','#22b38a','#ff9f43','#3fa9f5','#e84393'];
 
@@ -692,13 +692,16 @@ const Table = (()=>{
     // Hỏi chủ phòng hiện tại trước, vì quyền chủ có thể đã chuyển khi mất mạng.
     return joinRoom(code,false,v);
   }
+  function saveLast(role){ ls.set(roomHistoryKey(), JSON.stringify({code:CODE,rid:ROOM?.session||'', role, t:Date.now(), pid:PID, prv:rieng()?1:0, van:S&&!LOBBY&&!isOver(S)?1:0})); }
+  /* ghi lại phòng này đang chờ hay đang chơi: chủ phòng tải lại trang ở phòng chờ thì mở lại đúng phiên, giữa ván thì không được mở phòng chờ đè lên ván */
+  let vanLuu=-1; function luuVan(){ const v=S&&!LOBBY&&!isOver(S)?1:0; if(MODE!=='host'||!ROOM||v===vanLuu) return; vanLuu=v; saveLast('host'); }
   /* ===== Lỡ bấm back / đóng tab giữa ván: nhớ là "còn ván đang chờ" để mở lại là về đúng ghế (Phi 02/01/2027) =====
      choi:1  = lúc rời đi ván chưa xong và mình đang có ghế;  tuy:1 = tự bấm Rời phòng / Trang chủ (không tự kéo vào lại, chỉ nhắc).
      Chủ phòng cất thêm bản ván trên máy mình: không còn người thật nào giữ phòng thì mở lại đúng ván cũ thay vì phòng trống. */
   const GIU=30*60e3, VANKEY='bg-van-chu';
   function ghiRoi(tuy){ if(!ROOM||!CODE||(MODE!=='host'&&MODE!=='client')) return;
     const choi=!!S&&!LOBBY&&!isOver(S)&&ME>=0;
-    ls.set(roomHistoryKey(), JSON.stringify(Object.assign({code:CODE,rid:ROOM.session||'',role:MODE==='host'?'host':'guest',t:Date.now(),pid:PID,prv:rieng()?1:0},choi?{choi:1}:{},tuy?{tuy:1}:{})));
+    ls.set(roomHistoryKey(), JSON.stringify(Object.assign({code:CODE,rid:ROOM.session||'',role:MODE==='host'?'host':'guest',t:Date.now(),pid:PID,prv:rieng()?1:0,van:choi?1:0},choi?{choi:1}:{},tuy?{tuy:1}:{})));
     if(MODE==='host') ls.set(VANKEY, choi?JSON.stringify({g:CFG.id,code:CODE,rid:ROOM.session||'',pid:PID,t:Date.now(),st:S}):''); }
   function boChoi(code){ const v=lastRoom(); if(v&&v.code===code&&v.choi){ delete v.choi; ls.set(roomHistoryKey(),JSON.stringify(v)); } }
   /* ván đang chờ mình (đúng tài khoản, rời chưa quá 30 phút); code: chỉ tính đúng phòng đó */
@@ -710,7 +713,6 @@ const Table = (()=>{
   document.addEventListener('visibilitychange',()=>{ if(!ROOM) return; if(document.hidden) ghiRoi(); else boChoi(CODE); });   /* điện thoại có thể tắt hẳn trang đang ẩn mà không báo */
   /* bấm Tiến (hoặc vuốt) về trang ván còn được trình duyệt giữ nguyên: kết nối cũ đã chết, phòng có thể đã đổi chủ, vào lại cho sạch */
   addEventListener('pageshow',e=>{ if(!e.persisted||!ROOM||(MODE!=='host'&&MODE!=='client')) return; ghiRoi(); const v=vanCho(CODE); if(!v) return; leaveQuiet(); MODE='local'; S=null; document.body.classList.remove('ingame'); tuVaoLai(v.code); });
-  function saveLast(role){ ls.set(roomHistoryKey(), JSON.stringify({code:CODE,rid:ROOM?.session||'', role, t:Date.now(), pid:PID, prv:rieng()?1:0})); }
   function myName(){
     const P=window.PBG;
     const accName=P&&P.user&&P.prof&&P.prof.name ? clean(P.prof.name) : '';
@@ -821,11 +823,13 @@ const Table = (()=>{
   function genCode(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<4;i++) s+=A[Math.floor(Math.random()*A.length)]; return s; }
   function fail(msg, retry){ box(`<h2>Chưa kết nối được</h2><p class="warn" style="text-align:center">${msg}</p><div class="tb-grid"><button class="tbtn pri" id="f-r">Thử lại</button><button class="tbtn" id="f-b">Về menu</button></div>`); $('#f-r').onclick=retry; $('#f-b').onclick=menu; }
   let MKCODE=null, roomEpoch=0, hostVersion=0;
-  async function createRoom(fixed, sched, rid){ const ticket=++roomEpoch; SCHED=sched||null; if(!fixed){ KICK.clear(); } { const l0=fixed&&lastRoom(); PRV=!!(l0&&l0.code===fixed&&l0.prv); }
+  async function createRoom(fixed, sched, rid, lan=0){ const ticket=++roomEpoch; SCHED=sched||null; if(!fixed){ KICK.clear(); } { const l0=fixed&&lastRoom(); PRV=!!(l0&&l0.code===fixed&&l0.prv); }
     box('<h2>Đang tạo phòng…</h2><div class="spin"></div>'); await idReady();
+    const cu=fixed&&lastRoom(), phien=cu&&cu.code===fixed&&cu.pid===PID&&cu.role==='host'&&cu.rid&&(!cu.van||savedS)?cu.rid:undefined; /* mở lại phòng chờ của chính mình: giữ phiên cũ để khách đang chờ vẫn thấy chủ phòng */
     const A=await api(); if(ticket!==roomEpoch)return; if(!A) return fail('Không tải được phần kết nối. Kiểm tra mạng rồi thử lại.', ()=>createRoom(fixed));
-    const code=fixed||MKCODE||genCode(); MKCODE=null; let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:true,game:CFG.id,session:fixed&&rid||undefined}); }catch(e){ if(ticket!==roomEpoch)return; return fail('Không kết nối được máy chủ phòng chơi.', ()=>createRoom(fixed,sched,rid)); }
+    const boc=!fixed&&!MKCODE, code=fixed||MKCODE||genCode(); MKCODE=null; let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:true,game:CFG.id,session:fixed&&rid||phien}); }catch(e){ if(ticket!==roomEpoch)return; return fail('Không kết nối được máy chủ phòng chơi.', ()=>createRoom(fixed,sched,rid)); }
     if(ticket!==roomEpoch)return r.leave();
+    if(boc&&r.taken&&r.taken()&&lan<4){ r.leave(); return createRoom(undefined,sched,undefined,lan+1); } /* mã vừa bốc đang có phòng khác dùng: bốc mã khác */
     leaveQuiet(); ROOM=r; CODE=code; MODE='host'; LOBBY=true; lastAct={}; resetChat(); saveLast('host'); selfReset(); document.body.classList.add('online'); if(!SCHED){ try{ const sx=window.PBG&&PBG.sched&&PBG.sched.mineByCode(code); if(sx&&!sx.started) SCHED={at:sx.at,pub:sx.pub}; }catch(e){} } if(SCHED) PRV=SCHED.pub===false; saveLast('host'); LB=[]; zNew(); AIR=[]; AIROOM=null;
     if(AIPEND&&AIPEND.code===code){ const R0=AIPEND; AIPEND=null; AIROOM={code, target:Math.max(CFG.minPlayers||2,Math.min(CFG.maxPlayers||4,R0.target||4))}; AIR=R0.ais.map(a=>a.id); LB=R0.ais.map(a=>a.lvl||'med'); AIAT=Date.now(); }
     r.onPeers(ch=>{ if(ROOM!==r) return; PEERS=ch.peers; const me=PEERS.find(p=>p.sameTab); if(me) MYPEER=me.peer; MODE==='host'?onHostPeers():onClientPeers(); });
@@ -847,20 +851,29 @@ const Table = (()=>{
   async function joinRoom(code, watch=false, resume=null){ const ticket=++roomEpoch;
     code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length<4){ toast('Mã phòng gồm 4 ký tự'); return; }
     if(watch) return xemPhong(code);
-    if(resume) dangVaoLai(code); else box(`<h2>Đang vào phòng ${esc(code)}…</h2><div class="spin"></div>`); await idReady();
+    if(resume) dangVaoLai(code); else box(`<h2>Đang vào phòng ${esc(code)}…</h2><div class="spin"></div>`);
+    /* lời mời chỉ tính khi đúng mã phòng ghi trong link; link cũ còn trên thanh địa chỉ không được chặn lần vào phòng khác.
+       Có lời mời thì chờ đăng nhập xong hẳn (mạng yếu có khi hơn 4 giây), không thì bị báo nhầm là sai tài khoản */
+    const q=new URLSearchParams(location.search),inv=q.has('iv')&&!resume&&location.hash==='#p-'+code;
+    await idReady(inv?15000:4000); if(ticket!==roomEpoch)return;
     const cat=resume&&resume.role==='host'?vanCat(resume):null, motMinh=!!cat&&!cat.seats.some(p=>p&&!p.bot&&p.pid!==PID); /* bản ván chủ phòng đã cất; motMinh: ngoài mình toàn máy, không có ai để chờ */
     const lr0=lastRoom(), wasHost=!watch&&!!lr0&&lr0.code===code&&lr0.role==='host'&&lr0.pid===PID; /* trước đó chính máy này là chủ phòng này */
     const A=await api(); if(ticket!==roomEpoch)return; if(!A) return fail('Không tải được phần kết nối.', ()=>joinRoom(code, watch, resume));
     let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:false,game:CFG.id,cho:motMinh?4000:0}); }catch(e){ if(ticket!==roomEpoch)return; return fail('Không vào được phòng '+esc(code)+'. Kiểm tra lại mã và mạng.', ()=>joinRoom(code, watch, resume)); }
     if(ticket!==roomEpoch)return r.leave();
-    const q=new URLSearchParams(location.search),inv=q.has('iv')&&!resume;
     const stop=why=>{ r.leave(); if(resume) boChoi(code); fail(why,()=>joinRoom(code,false,resume)); };
     if(!r.waitHost)return stop('Cần cập nhật ứng dụng trước khi vào phòng.');
     if(inv||resume||AIPEND?.code!==code){
       const expected=inv?q.get('rid'):resume?.rid;
-  const h=await r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected));
+      /* phòng chờ của chính mình vừa tải lại trang: chủ phòng khác (nếu đã trao quyền) trả lời trong chưa đầy 1 giây, không bắt khách chờ 16 giây */
+      const nhanh=resume&&wasHost&&!lr0.van;
+      const h=await Promise.race([r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected)),new Promise(k=>{ if(nhanh) setTimeout(k,5000,null); })]);
       if(ticket!==roomEpoch)return r.leave();
-      if(!h&&resume&&wasHost&&!r.peers().some(p=>!p.sameTab&&p.presence.role==='host'&&Date.now()-p.rxAt<25000)){ r.leave(); if(cat){ savedS=cat; if(savedS.turnAt) savedS.turnAt=now(); return createRoom(code,null,resume.rid); } return createRoom(code); }   /* chính mình là chủ phòng này, không còn ai khác giữ phòng: mở lại đúng mã cũ, giữ nguyên riêng tư */
+      if(!h&&resume&&wasHost&&!r.peers().some(p=>!p.sameTab&&p.presence.role==='host'&&Date.now()-p.rxAt<25000)){
+        /* ván đang chơi dở mà người trong phòng chưa kịp nhận quyền chủ phòng: mở phòng chờ lúc này là xoá ván của họ */
+        if(lr0.van&&!savedS&&!cat&&r.peers().some(p=>!p.sameTab&&p.presence.role==='guest'&&!p.presence.gone&&Date.now()-p.rxAt<25000)) return stop('Ván đang chuyển chủ phòng. Đợi vài giây rồi bấm Thử lại.');
+        r.leave(); if(cat){ savedS=cat; if(savedS.turnAt) savedS.turnAt=now(); return createRoom(code,null,resume.rid); }
+        return createRoom(code); }   /* chính mình là chủ phòng này, không còn ai khác giữ phòng: mở lại đúng mã cũ, giữ nguyên riêng tư */
       if(!h)return stop('Phòng đã đóng hoặc chủ phòng đang mất kết nối.');
       const p=h.presence,rid=inv?q.get('rid'):resume?.rid;
       if(inv&&(location.hash!=='#p-'+code||!(Date.now()<+q.get('exp'))||q.get('to')!==window.PBG?.myId))return stop('Lời mời đã hết hạn hoặc sai tài khoản.');
@@ -886,7 +899,7 @@ const Table = (()=>{
     r.presence(Object.assign({role:watch?'viewer':'guest', name:myName(), pid:PID, act:null},acct())).catch(()=>{});
     if(!S) lobby(); setTimeout(()=>{ if(ROOM===r&&(MODE==='client'||MODE==='watcher') && !hostPeer() && !S) lobby(); },5000);
   }
-  function leaveQuiet(){ ++roomEpoch;hostVersion=0;clearTimeout(waitT);waiting=false;first={};for(const k of Object.keys(seenAt))delete seenAt[k];MYPEER=null;goneSince=0;
+  function leaveQuiet(){ ++roomEpoch;hostVersion=0;vanLuu=-1;clearTimeout(waitT);waiting=false;first={};for(const k of Object.keys(seenAt))delete seenAt[k];MYPEER=null;goneSince=0;
     if(ROOM&&window.PBG?.syncRoom)PBG.syncRoom(null,CFG.title,0);
     try{ ROOM && ROOM.leave(); }catch(e){} ROOM=null; CODE=null; PEERS=[]; annKey=''; RK=0; RDY=0; PREV=null; SITQ=null; if(XV){ XV.stop(); XV=null; } document.body.classList.remove('xem','xem-may'); xemBao(''); }
 
@@ -1303,8 +1316,8 @@ const Table = (()=>{
     if(mode==='local'){ XCODE=''; if(XEM()&&XEM().duoc(CFG.id)&&!ls.get('pbg-xem-bao')){ ls.set('pbg-xem-bao','1'); setTimeout(()=>toast('Mọi người có thể xem ván này. Tắt trong Cài đặt'),1800); } }
     document.body.classList.add('ingame'); setTop(); commit(); CFG.onStart && CFG.onStart();
   }
-  function commit(){ S.v=Math.max(S.v||0,hostVersion)+1;hostVersion=S.v; aiTag(S); if (MODE==='host'){ ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:false, st:S, now:Date.now(), kick:[...KICK].slice(-20), xfer:null, sched:null, prv:rieng()?1:null},acct())).catch(()=>{}); announce(); } draw(); if(XEM()) XEM().doi(); }
-  function hostPresence(first){ if(MODE!=='host'||!ROOM) return; ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:true, rkv:RK, xfer:null, act:null, kick:[...KICK].slice(-20), bots:LB, ais:AIR, botn:ZORD, sched:SCHED?{at:SCHED.at}:null, prv:rieng()?1:null},(CFG.setup&&CFG.setup.share)?{setup:CFG.setup.share()}:{},acct(), first?{}:{})).catch(()=>{}); announce(); }
+  function commit(){ luuVan(); S.v=Math.max(S.v||0,hostVersion)+1;hostVersion=S.v; aiTag(S); if (MODE==='host'){ ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:false, st:S, now:Date.now(), kick:[...KICK].slice(-20), xfer:null, sched:null, prv:rieng()?1:null},acct())).catch(()=>{}); announce(); } draw(); if(XEM()) XEM().doi(); }
+  function hostPresence(first){ if(MODE!=='host'||!ROOM) return; luuVan(); ROOM.presence(Object.assign({role:'host', name:myName(), pid:PID, lobby:true, rkv:RK, xfer:null, act:null, kick:[...KICK].slice(-20), bots:LB, ais:AIR, botn:ZORD, sched:SCHED?{at:SCHED.at}:null, prv:rieng()?1:null},(CFG.setup&&CFG.setup.share)?{setup:CFG.setup.share()}:{},acct(), first?{}:{})).catch(()=>{}); announce(); }
   // giữ các ô người chơi luôn nằm trong màn hình (không tràn viền trên điện thoại)
   /* điện thoại xoay ngang: nếu ván dài hơn màn hình thì thu nhỏ vừa khung (không áp dụng game có canvas/3D) */
   const LANDQ=window.matchMedia?matchMedia('(max-height:520px) and (orientation:landscape)'):null;

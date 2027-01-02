@@ -2061,7 +2061,7 @@ html body.picking #tkPick .mbtns button{height:42px!important;min-height:0!impor
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>window.STANDALONE=true;</script>
 <script src="../../core/wsmqtt.js?v=3"></script>
-<script src="../../core/room.js?v=4"></script>
+<script src="../../core/room.js?v=635"></script>
 <script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/xem.js?v=1"></script>
 <script src="../../core/bots.js?v=1"></script>
@@ -3677,7 +3677,9 @@ const STANDALONE = !!window.STANDALONE;
 const MY_PID = (()=>{ try{ let v=localStorage.getItem('dr-pid'); if(!v){ v='p'+Math.random().toString(36).slice(2,12); localStorage.setItem('dr-pid',v); } return v; }catch(e){ return 'p'+Math.random().toString(36).slice(2,12); } })();
 const ACC=()=>{ try{ const P=window.PBG; return P&&P.user?{uid:P.user.uid}:{}; }catch(e){ return {}; } };
 const okU=u=>(typeof u==='string'&&/^[\w-]{6,40}$/.test(u))?u:undefined;
-function saveLastRoom(code, role){ try{ localStorage.setItem('na-last', JSON.stringify({code,rid:NET.room?.session||'', role:role||'guest', name:myName(), pid:MY_PID, uid:localStorage.getItem('pbg-uid')||'', t:Date.now()})); }catch(e){} }
+function saveLastRoom(code, role){ try{ localStorage.setItem('na-last', JSON.stringify({code,rid:NET.room?.session||'', role:role||'guest', name:myName(), pid:MY_PID, uid:localStorage.getItem('pbg-uid')||'', van:NET.inGame?1:0, t:Date.now()})); NET.vanLuu=NET.inGame?1:0; }catch(e){} }
+/* ghi lại phòng này đang chờ hay đang chơi: chủ phòng tải lại trang ở phòng chờ thì mở lại đúng phiên cho khách đang chờ */
+function luuVan(){ if(NET.mode==='host'&&NET.room&&NET.vanLuu!==(NET.inGame?1:0)) saveLastRoom(NET.code,'host'); }
 function lastRoom(){ try{ const v=JSON.parse(localStorage.getItem('na-last')||'null'); if (v && ['guest','host'].includes(v.role) && typeof v.code==='string' &&
       /^[A-Z0-9]{4,6}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now()-v.t < 6*3600e3 &&
       (v.pid ? v.pid===MY_PID && v.uid===(localStorage.getItem('pbg-uid')||'') : v.name && v.name===localStorage.getItem('bg-name'))) return v; }catch(e){} return null; }
@@ -3716,6 +3718,7 @@ async function createRoom(fixedCode,restoreRoom=null){ const ticket=++railEpoch;
   const code=(typeof fixedCode==='string'&&fixedCode)||genCode(); let r;
   try { r=await api.join('na-'+code.toLowerCase(), {host:true,game:GAME_ID,session:restoreRoom?.rid}); } catch(e){ if(ticket!==railEpoch)return; return roomUnavailable(e); }
   if(ticket!==railEpoch)return r.leave();
+  if(typeof fixedCode!=='string'&&!restoreRoom&&r.taken&&r.taken()){ r.leave(); return createRoom(); } /* mã vừa bốc đang có phòng khác dùng */
   if(NET.room)NET.room.leave();
   const resume=!!(restoreRoom&&NET.savedG&&NET.savedRoom?.code===code&&NET.savedRoom?.rid===restoreRoom.rid);
   if(!resume)NET.highV=0;
@@ -3745,7 +3748,7 @@ async function joinRoom(code,resume=null){ const ticket=++railEpoch;
   const api=await getRoomApi(); if(ticket!==railEpoch)return; if(!api) return roomUnavailable(null,code,resume);
   let r; try { r=await api.join('na-'+code.toLowerCase(), {host:false,game:GAME_ID}); } catch(e){ if(ticket!==railEpoch)return; return roomUnavailable(e, code,resume); }
   if(ticket!==railEpoch)return r.leave();
-  const q=new URLSearchParams(location.search), inv=q.has('iv'), stop=why=>{r.leave();showLobbyView('<h2>Không vào được phòng</h2><p>'+esc(why)+'</p>',[{label:'Thử lại',cls:'primary',onClick:()=>joinRoom(code,resume)},{label:'Quay lại',onClick:goMenu}]);};
+  const q=new URLSearchParams(location.search), inv=q.has('iv')&&location.hash==='#p-'+code, stop=why=>{r.leave();showLobbyView('<h2>Không vào được phòng</h2><p>'+esc(why)+'</p>',[{label:'Thử lại',cls:'primary',onClick:()=>joinRoom(code,resume)},{label:'Quay lại',onClick:goMenu}]);};
   if(!r.waitHost)return stop('Cần cập nhật ứng dụng.');
   const expected=inv?q.get('rid'):resume?.rid;
   const h=await r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected),16000);
@@ -3755,6 +3758,7 @@ async function joinRoom(code,resume=null){ const ticket=++railEpoch;
       const witness=r.peers().some(x=>!x.sameTab&&x.presence.role==='guest'&&x.presence._room===resume.rid);
       if(witness){r.leave();return createRoom(code,resume);}
     }
+    if(resume?.role==='host'&&resume.rid&&resume.van===0&&!NET.savedG){r.leave();return createRoom(code,resume);}
     return stop('Phòng đã đóng hoặc chủ phòng đang mất mạng.');
   }
   const p=h.presence, rid=inv?q.get('rid'):resume?.rid;
@@ -3788,7 +3792,7 @@ function leaveRoom(){ ++railEpoch;window.PBG?.syncRoom?.(null,GAME_TITLE,0);clea
 function hostPeer(){ return NET.peers.find(p=>!p.sameTab && p.presence && p.presence.role==='host' && (!NET.room?.session||p.presence._room===NET.room.session)); }
 function guestsHere(){ return NET.peers.filter(p=>!p.sameTab && p.presence && p.presence.role==='guest' && !KICKED.has(String(p.presence.pid||''))); }
 function broadcast(){
-  if (!NET.room) return; G.ver=Math.max(G.ver||0,NET.highV||0);let st=snapshot();NET.highV=st.v; let js=JSON.stringify(st);
+  if (!NET.room) return; luuVan(); G.ver=Math.max(G.ver||0,NET.highV||0);let st=snapshot();NET.highV=st.v; let js=JSON.stringify(st);
   const bytes=s=>new TextEncoder().encode(s).length;
   for (let n=6; n>=0 && bytes(js)>2900; n-=2){ st.lg=st.lg.slice(0,n); js=JSON.stringify(st); }
   NET.room.presence({role:'host', name:NET.name, code:NET.code, lobby:false, st, kick:[...KICKED].slice(-20)}).catch(e=>{ st.lg=[]; NET.room.presence({role:'host', name:NET.name, code:NET.code, lobby:false, st}).catch(()=>{}); });
@@ -3845,6 +3849,8 @@ function sitBar(){ let b=document.getElementById('dr-sit');
   if (!canSit()){ if (b) b.remove(); if (UIS.modalKey==='ngoi') hideModal(); return; }
   if (!b){ const hd=document.querySelector('header'); if (!hd) return; b=document.createElement('button'); b.id='dr-sit'; b.type='button'; /* kiểu đặt thẳng trên nút: lớp giao diện @layer mn ép mọi nút trên thanh này thành nền trắng */ b.style.cssText='flex:none!important;width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;margin:0!important;padding:0 11px!important;border:0!important;border-radius:10px!important;font:700 13px/1 "Be Vietnam Pro",system-ui,sans-serif!important;color:#3b1d00!important;background:#f7b733!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;touch-action:manipulation'; b.onclick=askSit; hd.insertBefore(b, document.getElementById('chatBtn')||null); }
   const t=NET.sit===null?'Thế chỗ':'Đang chờ ghế'; if (b.textContent!==t){ b.textContent=t; b.style.setProperty('background',NET.sit===null?'#f7b733':'#e8dcc4','important'); b.title=NET.sit===null?'Ngồi thế chỗ máy':'Bấm để thôi chờ'; } }
+/* đăng nhập xong muộn hơn lúc vẽ bàn: soát lại nút, kẻo đang xem ván của chính mình mà vẫn hiện Thế chỗ (bấm vào là đẩy máy kia ra khỏi ván) */
+window.addEventListener('pbg-auth',()=>{ if (XR.v||NET.room) sitBar(); });
 /* vừa vào tới bàn sau khi bấm Thế chỗ lúc đang xem: mở bảng chọn ghế một lần */
 function ngoiMo(){ if (!NET.ngoi || XR.v || NET.mode!=='client' || !NET.inGame) return; const cu=Date.now()-NET.ngoi>90000; NET.ngoi=0; if (cu || ME>=0) return; if (canSit()) askSit(); else toast('Bàn không còn ghế máy để thế chỗ, bạn đang xem ván này'); }
 function askSit(){ SFX.init();
@@ -3951,7 +3957,7 @@ function rbBind(id,get,set,min,maxF){ const el=document.getElementById(id); if(!
   el.onchange=e=>{ const s=e.target.closest('[data-bl]'); if(!s) return; const L=get().slice(); L[+s.dataset.bl]=s.value; set(L); }; }
 function drawMenuBots(){ const w=document.getElementById('rbotsw'); if(!w) return; w.innerHTML=rbHTML('rbots',RB,1,4); rbBind('rbots',()=>RB,L=>{ RB=L; try{ localStorage.setItem('dr-bots',JSON.stringify(RB)); }catch(e){} drawMenuBots(); },1,()=>4); }
 setTimeout(drawMenuBots,0);
-function hostPres(){ if(NET.mode!=='host'||!NET.room) return; NET.room.presence({uid:ACC().uid||null, role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, botn:BOT_NAMES.slice(0,LBOTS.length), rkv:NET.rk||null, rdy:null, sit:null, xfer:null}).catch(()=>{}); }
+function hostPres(){ if(NET.mode!=='host'||!NET.room) return; luuVan(); NET.room.presence({uid:ACC().uid||null, role:'host', name:NET.name, code:NET.code, pid:MY_PID, lobby:true, st:null, kick:[...KICKED].slice(-20), bots:LBOTS, botn:BOT_NAMES.slice(0,LBOTS.length), rkv:NET.rk||null, rdy:null, sit:null, xfer:null}).catch(()=>{}); }
 function kickGuest(pid,name){ showModal('Mời người chơi ra khỏi phòng?',`<p><b>${esc(name)}</b> sẽ bị đưa ra khỏi phòng và không vào lại được phòng này.</p>`,[{label:'Mời ra',cls:'primary',onClick:()=>{ hideModal(); KICKED.add(pid); hostPres(); showLobby(); toast('Đã mời '+name+' ra khỏi phòng'); }},{label:'Huỷ',onClick:()=>hideModal()}],{center:true,key:'kick'}); }
 function xferHost(pid,name){ showModal('Trao quyền chủ phòng?',`<p><b>${esc(name)}</b> sẽ thành chủ phòng: bắt đầu ván, thêm máy, mời người ra. Bạn vẫn ở trong phòng.</p>`,[{label:'Trao quyền',cls:'primary',onClick:()=>{ hideModal();
     NET.room.presence({uid:ACC().uid||null, role:'guest', name:NET.name, pid:MY_PID, act:null, lobby:null, st:null, kick:null, code:null, bots:null, rkv:null, rdy:null, xfer:{pid, t:Date.now(), bots:LBOTS, rk:NET.rk||0}}).catch(()=>{});
@@ -4179,7 +4185,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   setInterval(()=>{ if (NET.mode==='host' && G && NET.inGame){
       Object.keys(G.initial||{}).forEach(pi=>{ const p=G.players[pi]; if (p.peer && p.peer!==NET.myPeer && NET.absentFor(p.peer)>15000){ botInitialPick(+pi); afterChange(); } });
       if (!UIS.botT) scheduleBots(); } }, 2000);
-  const h=(location.hash||'').match(/^#p-([a-z0-9]{4,6})$/i); if (h) {if(new URLSearchParams(location.search).has('iv')){const t=Date.now();(function ready(){if(window.PBG?.authKnown||Date.now()-t>5000)joinRoom(h[1].toUpperCase());else setTimeout(ready,150)})()}else askJoin(h[1].toUpperCase());}
+  const h=(location.hash||'').match(/^#p-([a-z0-9]{4,6})$/i); if (h) {if(new URLSearchParams(location.search).has('iv')){const t=Date.now();(function ready(){if(window.PBG?.authKnown||window.PBG?.fbFail||Date.now()-t>15000)joinRoom(h[1].toUpperCase());else setTimeout(ready,150)})()}else askJoin(h[1].toUpperCase());}
   const xv=(location.hash||'').match(/^#s-([a-z0-9]{4,6})$/i); if(xv&&window.PBGxem) xrXem(xv[1].toUpperCase());
   const mk=(location.hash||'').match(/^#mk-([a-z0-9]{4,6})$/i); if(mk){ setTimeout(()=>{ try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} createRoom(mk[1].toUpperCase()); },500); }
   if(location.hash==='#go-resume'){
@@ -4270,7 +4276,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   document.querySelector('.deckart .card').innerHTML=cardSVG('back');
 });
 </script>
-<script src="../../core/account.js"></script>
+<script src="../../core/account.js?v=635"></script>
 <script src="../../core/themes.js?v=2"></script>
 <script src="../../core/hero-legacy.js?v=9"></script>
 <script>window.PBGroom&&PBGroom.theme("duong-ray-bac-my");</script>
