@@ -19,4 +19,4 @@ import thu; thu.m=mat; thu.mat=mat
 out=sys.argv[1]
 for n in sys.argv[2:]:
     reset(480,480,20); s=bpy.context.scene; s.cycles.use_denoising=False
-    thu.dat(getattr(thu,n),0,0,0,1,-.12); cam((-1.6 if n!='boica' else 2.6,-6.2,2.3),(0.05,0,1.05),ortho=3.1); render(f'{out}/{n}.png')
+    thu.dat(getattr(thu,n),0,0,0,1,{"ocsen":-1.0}.get(n,-.12)); cam((-1.6 if n!='boica' else 2.6,-6.2,2.3),(0.05,0,1.05),ortho=3.1); render(f'{out}/{n}.png')
