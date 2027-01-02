@@ -2343,6 +2343,12 @@ const MYID='h'+Math.random().toString(36).slice(2,10);
 const PAGE_T=Date.now();
 /* ảnh nhỏ ở danh sách phòng: game có ảnh động (video) thì dùng ảnh tĩnh của game, video nhỏ không vừa khung nên chỉ thấy một góc tối */
 function roomThumb(id){ const h=THUMBS[id]?THUMBS[id]():''; return /^\s*<video/.test(h)?`<img src="games/${id}/assets/art.jpg?v=1" alt="" loading="lazy" decoding="async">`:h; }
+/* KHÔNG NHẢY NHẦM PHÒNG: danh sách phòng đổi liên tục (phòng mới, phòng đóng, thêm người), dòng khác có thể trôi vào đúng chỗ ngón tay.
+   Đang chạm thì chưa vẽ lại; danh sách vừa đổi chưa tới 0,4 giây thì cú chạm tính cho phòng người chơi nhìn thấy lúc đưa tay, không tính cho phòng vừa trôi tới. */
+let CHAM=0, CHAMT=0, NUTCU=null;
+{ const L=$('#roomList'), tha=()=>setTimeout(()=>{ CHAM=0; },60); L.addEventListener('pointerdown',()=>{ CHAM=Date.now(); },true); for(const k of ['pointercancel','click']) L.addEventListener(k,tha,true); addEventListener('pointerup',()=>{ if(CHAM) setTimeout(()=>{ CHAM=0; },400); },true);
+  L.addEventListener('click',e=>{ const c=NUTCU; if(!e.detail||!c||Date.now()-c.t>400) return; const a=e.target.closest('a.room-act'), cu=c.L.find(q=>e.clientX>=q.l&&e.clientX<=q.r&&e.clientY>=q.t&&e.clientY<=q.b); if(!a&&!cu||a&&cu&&a.getAttribute('href')===cu.href) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if(!cu) return; NUTCU=null; const n=document.createElement('a'); n.href=cu.href; n.dataset.go=cu.go; n.className='room-act'; n.hidden=true; L.append(n); n.click(); n.remove(); },true); }
 function renderRooms(){
   const now=Date.now();
   const list=Object.values(ROOMS).filter(r=>now-r._ts<45000&&(!r.hide||r.rt))  /* phòng riêng tư (rt) vẫn hiện, nhưng không có nút và không lộ mã */.sort((a,b)=>(b.open-a.open)||((a.solo?1:0)-(b.solo?1:0))||((+b.n||0)-(+a.n||0))||String(a.code).localeCompare(String(b.code)));
@@ -2366,7 +2372,8 @@ function renderRooms(){
       <div class="room-sub"><b class="sat">${schAt(x.at)}</b> · ${left>0?'còn <b class="cdn" data-at="'+x.at+'">'+schLeft(left)+'</b>':'đã đến giờ'} · ${esc(clean(x.host||''))}</div></div>
       ${(window.PBG&&PBG.user&&x.uid===PBG.user.uid)?`<a class="room-act" href="games/${esc(x.g)}/#mk-${esc(x.code)}" data-go="${esc(x.g)}">Mở phòng</a>`:`<a class="room-act" href="games/${esc(x.g)}/#p-${esc(x.code)}~${+x.at}" data-go="${esc(x.g)}">Vào chờ</a>`}</div>`; }).join(''):'';
   /* chỉ vẽ lại khi danh sách đổi: vẽ lại đúng lúc đang chạm là mất cú chạm */
-  const veP=h=>{ const L=$('#roomList'); if(L._h!==h){ L._h=h; L.innerHTML=h; } };
+  const veP=h=>{ const L=$('#roomList'); if(L._h===h) return; if(Date.now()-CHAM<1200){ clearTimeout(CHAMT); CHAMT=setTimeout(renderRooms,350); return; }
+    NUTCU={t:Date.now(),y:L.getBoundingClientRect().top,L:[...L.querySelectorAll('a.room-act')].map(a=>{ const r=a.getBoundingClientRect(); return {l:r.left,r:r.right,t:r.top,b:r.bottom,href:a.getAttribute('href'),go:a.dataset.go}; })}; L._h=h; L.innerHTML=h; };
   if(!shown.length&&FILTER==='sched'){
     veP(schHtml||`<div class="room-empty">Chưa có phòng hẹn giờ nào.<br><small>Vào một game, chọn <b>📅 Hẹn giờ mở phòng</b> để đặt trước một bàn.</small></div>`);
   } else if(!shown.length&&(schHtml||aiHtml)){ veP(aiHtml+schHtml);

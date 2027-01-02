@@ -12,7 +12,7 @@
       if(lan<6) hen=setTimeout(chua,1500*lan); }
     const xem=()=>setTimeout(chua,300); if(document.readyState==='complete') xem(); else addEventListener('load',xem);
     addEventListener('online',()=>{ lan=0; xem(); }); document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ lan=0; xem(); } }); })();
-  const FBV='10.12.2', CDN='https://www.gstatic.com/firebasejs/'+FBV+'/';
+  const FBV='12.19.0', CDN='https://www.gstatic.com/firebasejs/'+FBV+'/';
   const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
   const TP='phibg/v1/';
   const AV=['🦁','🐯','🦊','🐼','🐨','🐸','🐵','🦉','🐲','🦄','🐙','🐬','🦅','🐺','🐻','🐰','👑','💎','🎲','🃏','⚔️','🛡️','🌟','🔥'];

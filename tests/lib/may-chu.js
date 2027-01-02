@@ -7,7 +7,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer, createWebSocketStream } = require('ws');
 const NM = path.join(__dirname, '..', 'node_modules');
 const MOI = path.resolve(process.env.WEB_MOI || path.join(__dirname, '..', '..')), CU = process.env.WEB_CU ? path.resolve(process.env.WEB_CU) : null;
-const FV = '10.12.2';
+const FV = '12.19.0';
 const MIME = { html: 'text/html; charset=utf-8', js: 'application/javascript; charset=utf-8', mjs: 'application/javascript', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp4: 'video/mp4', woff2: 'font/woff2', ico: 'image/x-icon', glb: 'model/gltf-binary', txt: 'text/plain; charset=utf-8', xml: 'text/xml', webmanifest: 'application/manifest+json', mp3: 'audio/mpeg', m4a: 'audio/mp4', wasm: 'application/wasm' };
 const SDK = { 'firebase-app-compat.js': 'firebase/firebase-app-compat.js', 'firebase-auth-compat.js': 'firebase/firebase-auth-compat.js', 'firebase-firestore-compat.js': 'firebase/firebase-firestore-compat.js', 'mqtt.min.js': 'mqtt/dist/mqtt.min.js' };
 function doi(txt, port) {

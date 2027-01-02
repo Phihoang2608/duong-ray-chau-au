@@ -9,7 +9,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "aedes": "0.51.3",
-    "firebase": "10.12.2",
+    "firebase": "12.19.0",
     "firebase-tools": "13.35.1",
     "mqtt": "5.10.1",
     "ws": "8.18.3"
