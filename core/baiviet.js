@@ -98,6 +98,7 @@ const BV = (()=>{
   .bv-seat:not(.me) .cards .pc .tl,.mb-rows.sm .pc .tl{font-size:calc(var(--cw)*.4);left:2px;top:2px;line-height:.95}
   .bv-seat:not(.me) .cards .pc .mid,.mb-rows.sm .pc .mid{display:none}
   .bv-seat:not(.me) .cards .pc,.mb-rows.sm .pc{border-radius:5px}
+  @media (max-height:780px){ .ov-tbl:has(:is(.bv-seat,.tl-seat).me .ov-tag) .ov-pot{visibility:hidden} } /* cửa sổ thấp: nhãn Bỏ lượt, Còn 1 lá của mình nằm đúng chỗ dòng VÁN; số ván vẫn có ở bảng bên phải */
   .bv-pile{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}.bv-pile .pc{--cw:clamp(40px,4.6vw,64px)}
   .bv-pile.in .pc{animation:bvin .4s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*40ms)}
   @keyframes bvin{from{transform:translateY(60px) rotate(18deg) scale(.7);opacity:.2}}
@@ -124,6 +125,7 @@ const BV = (()=>{
     .ov-stage.mbh .ov-tbl{aspect-ratio:1.35/1} .ov-stage.mbh .ov-mid{top:50%}
     .ov-stage.tob .ov-mid{top:41%;width:34%;gap:4px} .ov-stage.tob .ov-pot{font-size:12px} .ov-stage.tob .ov-pot .x{display:none} .ov-stage.tob .ov-st{font-size:12px;padding:3px 8px;border-radius:10px}
   }
+  @media (min-height:521px) and (max-height:700px) and (min-width:761px){ .bv-seat:not(.me) .cards .pc{--cw:32px} :is(.bv-seat,.tl-seat) .fan .pc{--cw:24px;margin-left:-17px} }
   @media (max-width:760px){ .bv-seat .fan{display:none} .bv-pile .pc{--cw:36px} .bv-hand .pc{--cw:46px} .bv-seat .cards .pc{--cw:25px} .bv-seat.me .cards .pc{--cw:42px} .bv-acts .tbtn{min-width:0;padding-left:9px;padding-right:9px;font-size:13.5px} .bv-acts{gap:5px} }
   @media (max-height:520px){ .bv-seat .fan{display:none} .bv-pile .pc{--cw:34px} .bv-hand .pc{--cw:42px} .bv-hand{padding-top:10px} .bv-mine{gap:4px!important;padding:6px 10px!important} .ov-pot{display:none} .bv-seat .cards .pc{--cw:23px} .bv-seat.me .cards .pc{--cw:36px} }
   `;

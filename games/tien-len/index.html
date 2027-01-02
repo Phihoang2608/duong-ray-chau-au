@@ -75,7 +75,7 @@ const CSS=`
 .tm.hot{background:#ef4444;color:#fff;animation:tpul .6s infinite}.tm.big{min-width:40px;height:40px;font-size:18px}
 .center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;text-align:center}
 .pile{display:flex;gap:4px}
-.pile .pc{animation:pin .45s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*40ms)}
+.pile .pc{animation:pin .45s cubic-bezier(.2,1.3,.4,1) both;animation-delay:min(calc(var(--i)*40ms),200ms)} /* sảnh dài cũng bay xong trong 0,65 giây, không lơ lửng trên bài của mình */
 .pile.in-bottom .pc{--fx:0;--fy:220px}.pile.in-top .pc{--fx:0;--fy:-220px}.pile.in-left .pc{--fx:-320px;--fy:0}.pile.in-right .pc{--fx:320px;--fy:0}
 .pile:not([class*=in-]) .pc{animation:none}
 @keyframes pin{from{transform:translate(var(--fx),var(--fy)) rotate(25deg) scale(.7);opacity:.3}}

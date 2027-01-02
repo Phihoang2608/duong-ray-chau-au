@@ -283,6 +283,25 @@ const Oval = (()=>{
     for(let z=1; z>=.8 && hit(); z-=.06) tb.style.setProperty('--ovz',(z-.06).toFixed(2));
     fit.h=tb.style.height; fit.z=tb.style.getPropertyValue('--ovz'); fit.w=innerWidth;
   }
+  /* Bài đánh ra giữa bàn và bài lật của đối thủ (Tiến Lên, Sâm Lốc): bộ dài mà thiếu chỗ thì xếp chồng mép, lá nào cũng còn thấy số và chất, không chui xuống dưới ô người chơi.
+     Dòng chữ giữa bàn không nằm dưới ô của chính mình. 02/01/2027: sảnh 7 lá ở cửa sổ 1366×600 bị hai ô che mất lá đầu và lá cuối. */
+  function chong(hop,rong){ const L=[...hop.children].filter(e=>e.classList.contains('pc')), n=L.length; if(n<2) return; L.forEach(e=>{ e.style.marginLeft=''; e.style.flex='none'; }); hop.style.flexWrap='nowrap';
+    const cw=L[0].offsetWidth, gap=parseFloat(getComputedStyle(hop).columnGap)||0, can=n*cw+(n-1)*gap; if(!cw||can<=rong) return; const buoc=Math.max(cw*.36,(rong-cw)/(n-1)), m=Math.round((buoc-cw-gap)*10)/10; L.forEach((e,i)=>{ if(i) e.style.marginLeft=m+'px'; }); }
+  function gonGiua(stage){ const tb=stage.querySelector('.ov-tbl'), mid=tb&&tb.querySelector(':scope > .ov-mid'), pile=mid&&mid.querySelector(':scope > :is(.bv-pile,.pile)'); if(!tb||!mid||!tb.querySelector('.bv-seat,.tl-seat')) return;
+    stage.style.transform=''; mid.style.marginTop=''; const R=e=>e.getBoundingClientRect(), T=R(tb); if(!T.width) return; const pot=mid.querySelector(':scope > .ov-pot'); if(pot) pot.style.visibility='';
+    const ghe=[...tb.querySelectorAll(':scope > :is(.bv-seat,.tl-seat)')], cua=ghe.find(g=>g.classList.contains('me')), kia=ghe.filter(g=>g!==cua);
+    kia.forEach(g=>{ g.style.flexDirection=''; g.style.alignItems=''; const c=g.querySelector('.cards'); if(c) chong(c,T.width*.15); });
+    const cx=(R(mid).left+R(mid).right)/2, thay=g=>[...g.children].filter(e=>e.offsetWidth), day=g=>Math.max(...thay(g).map(e=>R(e).bottom));
+    /* người ngồi đối diện nằm ngay trên bài giữa bàn: bàn thấp thì xếp ô, nhãn, bài của họ thành một hàng ngang; vẫn thiếu thì thu nhỏ bài giữa bàn cho lọt */
+    const doi=kia.filter(g=>{ const q=R(g); return q.top<T.top+T.height/2&&q.left<cx&&q.right>cx&&Math.abs((q.left+q.right)/2-cx)<T.width*.1; });
+    if(pile){ [...pile.children].forEach(e=>e.style.removeProperty('--cw')); pile.style.transform=''; }
+    if(pile&&doi.length){ const g=doi[0]; if(day(g)>R(pile).top-3){ g.style.flexDirection='row'; g.style.alignItems='center'; }
+      const tren=day(g)+4, duoi=cua?Math.min(...thay(cua).map(e=>R(e).top))-4:T.bottom-6, st0=mid.querySelector(':scope > .ov-st'), cs=parseFloat(getComputedStyle(mid).rowGap)||0, ph=R(pile).height, cho=duoi-tren-(st0?R(st0).height+cs:0);
+      if(ph>cho){ const cw=pile.firstElementChild.offsetWidth, m=Math.max(26,Math.floor(cw*cho/ph)); [...pile.children].forEach(e=>e.style.setProperty('--cw',m+'px')); }
+      const d=tren-R(pile).top; if(d>0) mid.style.marginTop=Math.ceil(d)+'px'; }
+    const o=kia.flatMap(g=>[...g.children]).filter(e=>e.offsetWidth).map(R);
+    if(pile){ const P=R(pile); let nua=T.width*.31; for(const q of o) if(q.bottom>P.top&&q.top<P.bottom) nua=Math.min(nua,(q.left+q.right)/2<cx?cx-q.right:q.left-cx); chong(pile,Math.max(90,2*nua-12)); }
+    if(cua){ const t=Math.min(...[...cua.children].filter(e=>e.offsetWidth).map(e=>R(e).top)), st=mid.querySelector(':scope > .ov-st'); if(st){ const d=R(st).bottom+3-t; if(d>0) mid.style.marginTop=Math.round((parseFloat(mid.style.marginTop)||0)-Math.ceil(d))+'px'; } if(pot&&R(pot).bottom>t) pot.style.visibility='hidden'; } }
   /* bàn vừa được vẽ lại (thẻ mới, chưa có chiều cao): dùng ngay chiều cao vừa đo để không chớp bẹp trước khi đo lại */
   function giu(){ if(!fit.h||fit.w!==innerWidth||!document.body.classList.contains('ov-cp')) return; document.querySelectorAll('.ov-stage .ov-tbl').forEach(t=>{ if(!t.style.height){ t.style.setProperty('height',fit.h,'important'); t.style.setProperty('--ovz',fit.z); } }); }
   function adapt(root, o){
@@ -328,7 +347,7 @@ const Oval = (()=>{
     stage.style.transform='scale('+f.toFixed(3)+')';
     stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
   }
-  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
+  if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ gonGiua(st); }catch(e){} try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
     const start=()=>{ new MutationObserver(()=>{ giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
