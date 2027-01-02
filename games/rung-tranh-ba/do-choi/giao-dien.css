@@ -1111,3 +1111,4 @@ body.playing:not(.inmenu) #msr-bub,body.playing:not(.inmenu) #msr-peek{display:n
 #theCho button.thoi{padding-inline:18px}
 #theCho img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fffdf6}
 body.dangxem #toast{bottom:calc(92px*var(--k))}
+body.dangxem #dock{visibility:hidden}
