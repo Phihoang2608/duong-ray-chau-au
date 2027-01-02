@@ -1101,3 +1101,5 @@ body.uhto #hand .cd.keo{touch-action:none;cursor:grab}
 #hint .ht .kv{font-style:normal;display:inline-block;animation:kv .28s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes kv{from{opacity:0;transform:translateY(.5em)}}
 @media(prefers-reduced-motion:reduce){#hint .ht .kv{animation:none}}
+/* nút nhắn tin chung của web: đang chơi thì cất đi như các game khác, vì nó nằm đè lên nút Đánh. Ra màn chính lại có */
+body.playing:not(.inmenu) #msr-bub,body.playing:not(.inmenu) #msr-peek{display:none!important}
