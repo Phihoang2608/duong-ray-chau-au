@@ -831,7 +831,7 @@
         c._dang=1;c.on('reconnect',()=>{c._dang=1});   /* đang nối dở */
         links.push(c);if(!P.mq)P.mq=c;
         c.on('connect',()=>{ c._dang=0;
-          if(epoch!==generation)return;
+          if(epoch!==generation){try{c.end(true)}catch(e){}return}   /* đã đổi tài khoản lúc đường này còn nối dở: đóng hẳn, không để thành kết nối trùng */
           c.subscribe(TP+'on/+');c.subscribe(TP+'u/'+P.myId);
           primary();publish();daChao.clear();chaoSau(1500);setTimeout(()=>{if(epoch===generation)P.firstSync=false},3500);
         });
@@ -1209,14 +1209,14 @@
         if(P.user){ if(IS_GAME&&!gated&&!P.reloading&&document.getElementById('pbg-gate')) unGate(); if(!P.own()) loadProf(P.user); else if(P.prog&&P.prog.wake) P.prog.wake(away); }
         else if(IS_GAME&&!P._out&&!L.classList.contains('open')){ LOCK=true; gated=true; openLogin('Đăng nhập để vào chơi.'); } }
       /* từng đường nối: đường nào báo đang nối mà 5 giây không thấy tin của chính mình dội về là đường chết (iPhone hay để lại), cắt để tự nối lại */
-      if(navigator.onLine!==false){ let gui=0; links.forEach(c=>{ try{ if(!c.connected){ if(away>3000||!c.stream||c.stream.destroyed) c.reconnect(); } else { if(!gui){ gui=1; publish(); } if(away>25000){ const t=Date.now(); setTimeout(()=>{ if(links.includes(c)&&c.connected&&!(c._echo>=t)&&c.stream&&c.stream.destroy) c.stream.destroy(); },5000); } } }catch(e){} }); } },250); }
+      if(navigator.onLine!==false){ let gui=0; links.forEach(c=>{ try{ if(!c.connected){ if(!c._dang&&(away>3000||!c.stream||c.stream.destroyed)) c.reconnect(); } else { if(!gui){ gui=1; publish(); } if(away>25000){ const t=Date.now(); setTimeout(()=>{ if(links.includes(c)&&c.connected&&!(c._echo>=t)&&c.stream&&c.stream.destroy) c.stream.destroy(); },5000); } } }catch(e){} }); } },250); }
     document.addEventListener('visibilitychange',()=>{ document.hidden?onHide():wake(); });
     addEventListener('pagehide',onHide); addEventListener('pageshow',e=>{ if(e.persisted) wake(); }); document.addEventListener('resume',wake);
     addEventListener('online',()=>{ if(P.authKnown) toast('Đã có mạng lại'); wake(); }); addEventListener('offline',()=>{ gateSay(); if(P.authKnown) toast('Mất kết nối mạng. Có mạng lại web sẽ tự nối tiếp.',6000); });
   }
   let lastId=null;
   function republishId(){ if(lastId===P.myId){publish();return;} const old=lastId; lastId=P.myId; if(!links.length)return;
-    generation++;for(const c of links){try{if(old&&c.connected)c.publish(TP+'on/'+old+'~'+VTAB,'',{retain:true});c.end(false)}catch(e){}}
+    generation++;for(const c of links){try{if(old&&c.connected)c.publish(TP+'on/'+old+'~'+VTAB,'',{retain:true});c.end(!c.connected)}catch(e){}}   /* đang nối dở thì phải đóng mạnh: end(false) của thư viện mqtt lúc này vẫn để nó nối xong và sống mãi */
     links=[];sessions.clear();daChao.clear();P.mq=null;P.online={};P.firstSync=true;mqttStart(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
