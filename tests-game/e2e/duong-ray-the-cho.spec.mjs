@@ -73,3 +73,11 @@ test('Đường Ray: hai người giành một ghế máy thì chỉ một ngư�
   await Promise.all([B, C].map(x => bam(x, '#modal [data-sit]'))); await A.page.waitForTimeout(4000);
   const L = [(await van(B)).me, (await van(C)).me].sort(); expect(L).toEqual([-1, 1]); expect((await van(A)).ghe).toHaveLength(2); for (const x of [B, C]) await expect(x.page.locator('#dr-sit')).toHaveCount(0); khongLoi(A, B, C);
 });
+
+/* 02/01/2027: nút vẽ trước khi đăng nhập xong thì không được soát lại (bản 634: 2/10 lần). Dựng lại đúng thứ tự đó trong trang để lần nào cũng gặp. */
+test('Đường Ray: xem ván của chính mình mà đăng nhập xong muộn: nút Thế chỗ phải tự mất', async ({ mo }) => {
+  test.slow(); const id = 'duong-ray-chau-au', A = await mo('Phi', 'u_phi0001'), D = await mo('Phi', 'u_phi0001', [844, 390]); await phong(A, id, 'RAY6', 2); await batDau(A); await chonVe(A);
+  await D.page.goto(`/games/${id}/#s-RAY6`); await D.page.waitForFunction(() => XR.v && NET.inGame && PBG.user, null, { timeout: 30000 });
+  await D.page.evaluate(() => { window.__u = PBG.user; PBG.user = null; sitBar(); }); await expect(D.page.locator('#dr-sit')).toHaveCount(1);
+  await D.page.evaluate(() => { PBG.user = window.__u; window.dispatchEvent(new Event('pbg-auth')); }); await expect(D.page.locator('#dr-sit')).toHaveCount(0); khongLoi(A, D);
+});

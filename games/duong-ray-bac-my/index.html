@@ -3853,6 +3853,8 @@ function sitBar(){ let b=document.getElementById('dr-sit');
   if (!canSit()){ if (b) b.remove(); if (UIS.modalKey==='ngoi') hideModal(); return; }
   if (!b){ const hd=document.querySelector('header'); if (!hd) return; b=document.createElement('button'); b.id='dr-sit'; b.type='button'; /* kiểu đặt thẳng trên nút: lớp giao diện @layer mn ép mọi nút trên thanh này thành nền trắng */ b.style.cssText='flex:none!important;width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;margin:0!important;padding:0 11px!important;border:0!important;border-radius:10px!important;font:700 13px/1 "Be Vietnam Pro",system-ui,sans-serif!important;color:#3b1d00!important;background:#f7b733!important;box-shadow:none!important;white-space:nowrap;cursor:pointer;touch-action:manipulation'; b.onclick=askSit; hd.insertBefore(b, document.getElementById('chatBtn')||null); }
   const t=NET.sit===null?'Thế chỗ':'Đang chờ ghế'; if (b.textContent!==t){ b.textContent=t; b.style.setProperty('background',NET.sit===null?'#f7b733':'#e8dcc4','important'); b.title=NET.sit===null?'Ngồi thế chỗ máy':'Bấm để thôi chờ'; } }
+/* đăng nhập xong muộn hơn lúc vẽ bàn: soát lại nút, kẻo đang xem ván của chính mình mà vẫn hiện Thế chỗ (bấm vào là đẩy máy kia ra khỏi ván) */
+window.addEventListener('pbg-auth',()=>{ if (XR.v||NET.room) sitBar(); });
 /* vừa vào tới bàn sau khi bấm Thế chỗ lúc đang xem: mở bảng chọn ghế một lần */
 function ngoiMo(){ if (!NET.ngoi || XR.v || NET.mode!=='client' || !NET.inGame) return; const cu=Date.now()-NET.ngoi>90000; NET.ngoi=0; if (cu || ME>=0) return; if (canSit()) askSit(); else toast('Bàn không còn ghế máy để thế chỗ, bạn đang xem ván này'); }
 function askSit(){ SFX.init();
