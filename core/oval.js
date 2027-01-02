@@ -288,7 +288,7 @@ const Oval = (()=>{
   function chong(hop,rong){ const L=[...hop.children].filter(e=>e.classList.contains('pc')), n=L.length; if(n<2) return; L.forEach(e=>{ e.style.marginLeft=''; e.style.flex='none'; }); hop.style.flexWrap='nowrap';
     const cw=L[0].offsetWidth, gap=parseFloat(getComputedStyle(hop).columnGap)||0, can=n*cw+(n-1)*gap; if(!cw||can<=rong) return; const buoc=Math.max(cw*.36,(rong-cw)/(n-1)), m=Math.round((buoc-cw-gap)*10)/10; L.forEach((e,i)=>{ if(i) e.style.marginLeft=m+'px'; }); }
   function gonGiua(stage){ const tb=stage.querySelector('.ov-tbl'), mid=tb&&tb.querySelector(':scope > .ov-mid'), pile=mid&&mid.querySelector(':scope > :is(.bv-pile,.pile)'); if(!tb||!mid||!tb.querySelector('.bv-seat,.tl-seat')) return;
-    stage.style.transform=''; mid.style.marginTop=''; const R=e=>e.getBoundingClientRect(), T=R(tb); if(!T.width) return; const pot=mid.querySelector(':scope > .ov-pot'); if(pot) pot.style.visibility='';
+    stage.style.transform=''; mid.style.marginTop=''; const R=e=>{ const q=e.getBoundingClientRect(), w=e.offsetWidth, h=e.offsetHeight; if(!w||Math.abs(w-q.width)<1) return q; /* nhãn đang phóng to lúc mới hiện: tính theo cỡ thật sau khi hiện xong */ const x=(q.left+q.right)/2, y=(q.top+q.bottom)/2; return {left:x-w/2,right:x+w/2,top:y-h/2,bottom:y+h/2,width:w,height:h}; }, T=R(tb); if(!T.width) return; const pot=mid.querySelector(':scope > .ov-pot'); if(pot) pot.style.visibility='';
     const ghe=[...tb.querySelectorAll(':scope > :is(.bv-seat,.tl-seat)')], cua=ghe.find(g=>g.classList.contains('me')), kia=ghe.filter(g=>g!==cua);
     kia.forEach(g=>{ g.style.flexDirection=''; g.style.alignItems=''; const c=g.querySelector('.cards'); if(c) chong(c,T.width*.15); });
     const cx=(R(mid).left+R(mid).right)/2, thay=g=>[...g.children].filter(e=>e.offsetWidth), day=g=>Math.max(...thay(g).map(e=>R(e).bottom));
@@ -348,7 +348,7 @@ const Oval = (()=>{
     stage.style.height=Math.ceil(nat*f)+'px';                  // ép khung bằng đúng chiều cao đã co → không thừa khoảng, không cuộn oan
   }
   if(typeof document!=='undefined'){ let q=0; const run=()=>{ q=0; fit.cho=false; document.querySelectorAll('.ov-stage').forEach(st=>{ try{ fit(st); }catch(e){} clampSeats(st); try{ gonGiua(st); }catch(e){} try{ fitH(st); }catch(e){} }); if(fit.cho) setTimeout(go,300); }; const go=()=>{ if(q) return; q=requestAnimationFrame(run); };
-    const start=()=>{ new MutationObserver(()=>{ giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
+    const start=()=>{ new MutationObserver(()=>{ giu(); go(); }).observe(document.body,{childList:true,subtree:true}); addEventListener('resize',go); try{ document.fonts.addEventListener('loadingdone',go); }catch(e){} /* phông chữ tới muộn làm ô tên rộng ra: xếp lại */ if(window.visualViewport){ visualViewport.addEventListener('resize',go); visualViewport.addEventListener('scroll',go); } go(); };
     if(document.body) start(); else addEventListener('DOMContentLoaded',start); }
   return { use, pos, plate, side, tick, adapt, themes:TH, esc:E };
 })();

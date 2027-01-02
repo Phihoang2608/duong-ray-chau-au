@@ -229,3 +229,17 @@ body.view-rk .rail-btn[data-open-page="rk"]{background:#FFF1E2;color:var(--orang
 #rkPage .xh-jump{margin-top:16px;width:100%;max-width:420px;margin-inline:auto;position:relative}
 /* hướng dẫn lên rank lúc chưa đăng nhập */
 #rkPage .xh-gd{padding:18px 16px;margin-top:16px}
+
+/* MÁY NHỎ có đủ xu, chuỗi ngày, huy hiệu rank: logo co lại trước, rồi tới khoảng hở; các nút giữ cỡ chạm. Trước đây avatar bị đẩy ra ngoài màn 360 và cả trang rộng ra (bài thử thanh-tren-may-nho). */
+@media (max-width:400px){
+  html body .mb-top{gap:2px;padding-left:2px;padding-right:2px}
+  html body .mb-top .mb-brand{flex:0 1 auto;min-width:0;overflow:hidden}
+  html body .mb-top .mb-brand img{max-width:100%;object-fit:contain}
+  html body .mb-top .mb-xu{padding-left:5px;padding-right:5px;gap:3px;flex:none}
+  html body .mb-top .mb-rkbtn{width:38px}
+}
+@media (max-width:345px){ html body .mb-top .mb-brand{display:none}
+  html body .mb-top{gap:0;padding-left:0;padding-right:0}
+  html body .mb-top .mb-xu{padding-left:3px;padding-right:3px;font-size:12px}
+  html body .mb-top .mb-rkbtn{width:34px} html body .mb-top .mb-ic{width:38px} html body .mb-top .mb-av{width:40px}
+}
