@@ -1,0 +1,29 @@
+name: tam trao doi
+on: { push: { branches: ['tam-trao-doi-ctp'] } }
+permissions: { contents: write }
+jobs:
+  thu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { may: [may-tinh, android, iphone, firefox] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          npm ci --no-audit --no-fund; for i in 1 2 3; do timeout 200 npx playwright install --with-deps ${{ matrix.may == 'iphone' && 'webkit' || matrix.may == 'firefox' && 'firefox' || 'chromium' }} && break; sudo pkill apt-get || true; done
+          sudo apt-get install -y -qq fonts-noto-core fonts-liberation >/dev/null || true
+        working-directory: tests
+      - run: |
+          cat > /tmp/noto.conf <<'X'
+          <?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><include>/etc/fonts/fonts.conf</include>
+          <match target="pattern"><test name="family"><string>Times New Roman</string></test><edit name="family" mode="assign" binding="strong"><string>Noto Serif</string></edit></match></fontconfig>
+          X
+          mkdir -p /tmp/ra/anh; node lib/chuan-bi.js
+          FONTCONFIG_FILE=/tmp/noto.conf npx firebase emulators:exec --config .tam/firebase.json --project demo-1van --only auth,firestore "npx playwright test co-ty-phu-trao-doi.spec.js --project=${{ matrix.may }} --workers=1 --reporter=list" > /tmp/ra/thu.txt 2>&1 || true
+          tail -n 80 /tmp/ra/thu.txt; cp bao-cao/anh-trao-doi/*.jpg /tmp/ra/anh/ 2>/dev/null || true; mkdir -p /tmp/ra/hong; for f in $(find ket-qua -name 'test-failed*.png' | head -12); do cp $f /tmp/ra/hong/$(basename $(dirname $f)).png; done; true
+        working-directory: tests
+      - run: |
+          cd /tmp/ra && git init -q && git add -A && git -c user.name=tam -c user.email=tam@example.com commit -qm "ket qua ${{ github.sha }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/anh-xem/td-${{ matrix.may }}
