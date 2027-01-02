@@ -25,6 +25,8 @@
     'duong-mon':S=>{ const s=moi(S,i=>DM.score(S,i,true)); return {d:s.map(x=>x.total),w:thang(S),r:[['parks','Phong cảnh'],['photos','Ảnh'],['pbonus','Thưởng ảnh'],['pas','Đam mê'],['fall','Mùa thu'],['first','Đi đầu']].map(([k,t])=>[t,s.map(x=>x[k])])}; },
     'van-dong-vien':S=>({d:S.score.slice(),w:thang(S),r:[0,1,2,3].map(k=>['Chặng '+(k+1),moi(S,i=>S.hist[k]?S.hist[k].gain[i]:0)]).concat([['Lần về nhất',moi(S,i=>dem(S.hist,h=>h.w[0]&&h.w[0][1]===i))]]),g:'4 chặng'}),
     'gach-bong':S=>({d:S.res.map(r=>r.pts),w:thang(S),r:[['Điểm xếp gạch',S.res.map(r=>r.base)],['Hàng ngang đủ',S.res.map(r=>r.row)],['Cột đủ',S.res.map(r=>r.col)],['Bộ màu đủ',S.res.map(r=>r.set)]],g:S.round+' vòng'}),
+    'va-chan':S=>({d:S.res.map(r=>r.pts),w:thang(S),r:[['Cúc còn lại',S.res.map(r=>r.b)],['Thưởng 7×7',S.res.map(r=>r.bonus)],['Ô trống',S.res.map(r=>r.hole)]]}),
+    'chan-meo':S=>({d:S.res.map(r=>r.pts),w:thang(S),r:[['Mục tiêu',S.res.map(r=>r.goal)],['Mèo',S.res.map(r=>r.cat)],['Cúc',S.res.map(r=>r.btn)]]}),
     'thuyen-truong':S=>({d:S.final.map(f=>f.total),w:thang(S),r:[['Xu đang có',S.final.map(f=>f.base)],['Tính cuối ván',S.final.map(f=>dau(f.end))],['Pháo Thủ',S.final.map(f=>f.gun)]]}),
     'tiec-sushi':S=>({d:S.P.map(p=>p.pts),w:thang(S),r:(S.P[0].rd||[]).map((_,k)=>['Vòng '+(k+1),S.P.map(p=>p.rd[k])]).concat([['Bánh pudding',S.P.map(p=>p.pud)]])}),
     'bien-muoi':S=>({d:S.P.map(p=>p.pts),w:thang(S),g:S.mermaid?'Gom đủ 4 nàng tiên cá':S.round+' vòng'}),

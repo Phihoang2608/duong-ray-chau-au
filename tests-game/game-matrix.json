@@ -109,6 +109,18 @@
    "oval": true,
    "note": ""
   },
+  "chan-meo": {
+   "title": "Chăn Ấm Mèo Ngoan",
+   "frame": "table",
+   "players": [
+    2,
+    4
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
+   "note": ""
+  },
   "chess": {
    "title": "Cờ Vua Pha Lê",
    "frame": "table",
@@ -506,6 +518,18 @@
    "home": true,
    "beta": false,
    "oval": true,
+   "note": ""
+  },
+  "va-chan": {
+   "title": "Tiệm Vá Chăn",
+   "frame": "table",
+   "players": [
+    2,
+    2
+   ],
+   "home": true,
+   "beta": false,
+   "oval": false,
    "note": ""
   },
   "van-dong-vien": {

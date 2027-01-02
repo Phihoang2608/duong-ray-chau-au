@@ -86,6 +86,8 @@
     'dao-khai-hoang':S=>({d:S.P.map((p,i)=>S.vo.reduce((v,o)=>v+(o&&o.p===i?(o.city?2:1):0),0)+(S.longest===i?2:0)+(S.largest===i?2:0)),dich:S.goal||10,sat:2}),
     'van-dong-vien':S=>({d:S.score}),
     'gach-bong':S=>({d:S.P.map(p=>p.pts)}),
+    'va-chan':S=>({d:S.P.map(p=>p.b)}),
+    'chan-meo':S=>({d:S.P.map(p=>p.cats.length*5+p.btn.length*3+(p.rb>=0?3:0))}),
     'den-long':S=>({d:S.tok,dich:S.goal,sat:1}),
     'lat-7':S=>({d:S.tot,dich:200,sat:30}),
     'bien-muoi':S=>({d:S.P.map(p=>p.pts),dich:S.target,sat:5}),
