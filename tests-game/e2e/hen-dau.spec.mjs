@@ -83,7 +83,7 @@ test('chỉ chơi với máy, đang ở phòng chờ hoặc đang xem: vẫn m�
   await B.page.goto('/games/da-quy/'); await B.page.waitForSelector('#br-go', { timeout: 20000 }); await dismiss(B.page); await B.page.evaluate(() => document.querySelector('#br-go').click()); await B.page.waitForFunction(() => document.body.classList.contains('ingame'));
   await expect.poll(() => B.page.evaluate(() => PBG.van)).toBe(1); await expect(nut(A, B)).toHaveText('Mời chơi', { timeout: 15000 });
   await C.page.goto('/games/da-quy/#mk-CHO2'); await C.page.waitForSelector('#l-start', { timeout: 25000 }); await expect(nut(A, C)).toHaveText('Mời chơi', { timeout: 15000 }); await nut(A, B).click();
-  const t = B.page.locator('#pbg-toasts .pbg-t', { hasText: 'mời bạn chơi' }); await t.locator('button', { hasText: 'Vào chơi' }).click(); await B.page.waitForURL(/dao-khai-hoang/, { timeout: 15000 }); khongLoi(A, B, C);
+  const t = B.page.locator('#pbg-toasts .pbg-t', { hasText: 'mời bạn chơi' }); await t.locator('button', { hasText: 'Vào chơi' }).click(); /* từ bản 624: đang dở ván (kể cả với máy) thì hỏi lại một câu trước khi sang phòng kia */ await B.page.locator('#pbg-toasts button', { hasText: 'Rời ván' }).click(); await B.page.waitForURL(/dao-khai-hoang/, { timeout: 15000 }); khongLoi(A, B, C);
 });
 
 test('tải lại trang giữa ván không bị coi là đã chơi xong', async ({ ba }) => {
