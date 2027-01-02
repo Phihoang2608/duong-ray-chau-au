@@ -851,14 +851,14 @@ const Table = (()=>{
     const cat=resume&&resume.role==='host'?vanCat(resume):null, motMinh=!!cat&&!cat.seats.some(p=>p&&!p.bot&&p.pid!==PID); /* bản ván chủ phòng đã cất; motMinh: ngoài mình toàn máy, không có ai để chờ */
     const lr0=lastRoom(), wasHost=!watch&&!!lr0&&lr0.code===code&&lr0.role==='host'&&lr0.pid===PID; /* trước đó chính máy này là chủ phòng này */
     const A=await api(); if(ticket!==roomEpoch)return; if(!A) return fail('Không tải được phần kết nối.', ()=>joinRoom(code, watch, resume));
-    let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:false,game:CFG.id}); }catch(e){ if(ticket!==roomEpoch)return; return fail('Không vào được phòng '+esc(code)+'. Kiểm tra lại mã và mạng.', ()=>joinRoom(code, watch, resume)); }
+    let r; try{ r=await A.join(CFG.prefix+'-'+code.toLowerCase(),{host:false,game:CFG.id,cho:motMinh?4000:0}); }catch(e){ if(ticket!==roomEpoch)return; return fail('Không vào được phòng '+esc(code)+'. Kiểm tra lại mã và mạng.', ()=>joinRoom(code, watch, resume)); }
     if(ticket!==roomEpoch)return r.leave();
     const q=new URLSearchParams(location.search),inv=q.has('iv')&&!resume;
     const stop=why=>{ r.leave(); if(resume) boChoi(code); fail(why,()=>joinRoom(code,false,resume)); };
     if(!r.waitHost)return stop('Cần cập nhật ứng dụng trước khi vào phòng.');
     if(inv||resume||AIPEND?.code!==code){
       const expected=inv?q.get('rid'):resume?.rid;
-  const h=await r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected),motMinh?4000:16000);
+  const h=await r.waitHost(p=>p.role==='host'&&(!expected||p._room===expected));
       if(ticket!==roomEpoch)return r.leave();
       if(!h&&resume&&wasHost&&!r.peers().some(p=>!p.sameTab&&p.presence.role==='host'&&Date.now()-p.rxAt<25000)){ r.leave(); if(cat){ savedS=cat; if(savedS.turnAt) savedS.turnAt=now(); return createRoom(code,null,resume.rid); } return createRoom(code); }   /* chính mình là chủ phòng này, không còn ai khác giữ phòng: mở lại đúng mã cũ, giữ nguyên riêng tư */
       if(!h)return stop('Phòng đã đóng hoặc chủ phòng đang mất kết nối.');
