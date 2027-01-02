@@ -396,8 +396,7 @@ const KHUI=(()=>{
     renderDice(S,ME,isNew,ev);
     renderNotice(S,st||(my?'Lượt của bạn · Xây hoặc trao đổi':'Chờ lượt'),api);
     let h='';
-    if (robH!=null){ const vs=KH.victims(S,robH,ME); h+=`<div class="box">Lấy 1 lá của: ${vs.map(v=>`<button class="tbtn" data-vic="${v}">${api.esc(S.seats[v].name)}</button>`).join(' ')}</div>`; }
-    const h2=h; let L=h.replace('<div class="box">Lấy','<div class="dup box">Lấy'), HV=`<div class="dtop">${h2}<span class="kh-goal-compact" title="Điểm cần để thắng">Đích ${KH.goalOf(S)}đ</span></div>`, dvH='', refHTML=''; const L0=L.length; h='';
+    const h2=h; let L=h, HV=`<div class="dtop">${h2}<span class="kh-goal-compact" title="Điểm cần để thắng">Đích ${KH.goalOf(S)}đ</span></div>`, dvH='', refHTML=''; const L0=L.length; h='';
     h+=`<div class="pls"><div class="kgoal" title="Điểm cần để thắng ván này">🏆 Đạt <b>${KH.goalOf(S)} điểm</b> để thắng</div>${S.seats.map((p,i)=>{ const Q=S.P[i]; const left=S.turn===i&&S.phase!=='over'?Math.max(0,60-Math.floor((t-S.turnAt)/1000)):null;
       return `<div class="pl ${S.turn===i?'turn':''} ${S.turn===i&&i===ME&&S.phase!=='over'?'mine':''} ${S.step==='discard'&&S.disc&&S.disc[i]!=null?'mustd':''} ${S.winner===i?'win':''}" data-p="${i}" style="--pc:${PC[i]}"><div class="ph"><svg viewBox="-12 -16 24 28" class="pk">${A.house(0,0,PC[i],false,1)}</svg><b>${avt(S,i,api,'s')}${api.esc(p.name)}</b>${i===ME?'<span class="kh-you">Bạn</span>':''}${S.step==='discard'&&S.disc&&S.disc[i]!=null?`<span class="dtag">Bỏ ${S.disc[i]}</span>`:''}${(()=>{const v=KH.vp(S,i,i===ME||S.phase==='over');const up=lastVp[i]!==undefined&&v>lastVp[i];lastVp[i]=v;return `<span class="vp${up?' up':''}" title="Điểm chiến thắng (cần ${KH.goalOf(S)})"><span class="vtk${String(v).length>1?' two':''}"><img src="assets/vp-coin.webp?v=2026112823y" alt=""><b>${v}</b></span></span>`;})()}<span class="meds">${S.longest===i?`<span class="medal lr" data-tip="${TIP_LR(Math.max(0,...S.P.map(q=>q.lr)))}">${A.medal('road')}</span>`:''}${S.largest===i?`<span class="medal la" data-tip="${TIP_LA(Math.max(0,...S.P.map(q=>q.knights)))}">${A.medal('army')}</span>`:''}</span>${left!=null?` <span class="tmr"></span>`:''}</div>
         <div class="pcn"><span title="Nhà"><img src="assets/house-neutral.webp?v=2026112823y">${5-Q.towns}</span><span title="Thành phố"><img src="assets/city-neutral.webp?v=2026112823y">${4-Q.cities}</span><span title="Đường"><img src="assets/road-neutral.webp?v=2026112823y" class="rd">${15-Q.roads}</span></div>
@@ -449,7 +448,7 @@ const KHUI=(()=>{
       const tl=S.log.slice(0,12).filter(l=>/muốn đổi|đổi với|lời mời|yêu cầu đổi|muốn trao đổi/.test(l)).slice(0,S.offer?2:3).reverse();
       setH(cf,tl.map(l=>`<div class="tl">${api.esc(l)}</div>`).join('')); }
     const dscH0=dNeed?`<div class="box ofr hot dscp"><div class="cth">Ra 7! Bạn phải bỏ ${dNeed} lá</div><div class="chint">Bạn có ${KH.tot(P.res)} lá, phải bỏ một nửa (làm tròn xuống). Bấm vào tài nguyên có vòng đỏ để chọn lá bỏ.</div><div class="orow"><small>Đã chọn ${dSel}/${dNeed}</small>${dSel?resRow(dsc):'<span class="chint">chưa chọn</span>'}</div><div class="obt"><button class="tbtn" data-a="dclr">Làm lại</button><button class="tbtn" data-a="dauto">Tự chọn</button></div><button class="tbtn pri wide" data-a="ddo" ${dSel===dNeed?'':'disabled'}>Bỏ ${dNeed} lá</button></div>`:'';
-    dscModal(S,ME,api,dNeed,P); statModal(S); vicRender(S,ME,api); setH(root.querySelector('.ofn'),'');
+    dscModal(S,ME,api,dNeed,P); cuopModal(S,ME,api); statModal(S); vicRender(S,ME,api); setH(root.querySelector('.ofn'),'');
     knightFX(S,ME,api);
     if(isNew){ lastEv=ev.n;
       if(ev.k==='roll'){ SFX.clack(3); const sum=ev.d[0]+ev.d[1]; if(sum===7){ try{ SFX.sig&&SFX.sig('dao-robber',{vol:.9}); if(typeof DAOVOICE!=='undefined') setTimeout(function(){DAOVOICE('dao-v-robber');},650); }catch(_){}  const ks=ev.disc?Object.keys(ev.disc):[]; say(ks.length?'Ra 7! '+ks.map(i=>'<b>'+api.esc(S.seats[i].name)+'</b>').join(', ')+' có hơn 7 lá, phải bỏ một nửa':'Ra 7! <b>Kẻ cướp</b> xuất hiện'); if(ev.disc&&ev.disc[ME]!=null) SFX.ding&&SFX.ding(); }
@@ -571,6 +570,12 @@ const KHUI=(()=>{
     const cols=[2,3,4,5,6,7,8,9,10,11,12].map(n=>{ const ex=tot*W[n]/36; return `<div class="xsc ${n===7?'s7':''}"><i class="xsn">${h[n]}</i><div class="xsb"><span class="xse" style="height:${Math.round(ex/mx*100)}%"></span><span class="xsv" style="height:${Math.round(h[n]/mx*100)}%"></span></div><b>${n}</b></div>`; }).join('');
     morph(smod,`<div class="xdp xst"><i class="xnl n1"></i><i class="xnl n2"></i><i class="xnl n3"></i><i class="xnl n4"></i><div class="xstt">Thống kê xúc xắc</div><div class="xsts">Ván này đã đổ <b>${tot}</b> lần</div><div class="xsg">${cols}</div><div class="xslg"><span><i class="lv"></i>Số lần đã ra</span><span><i class="le"></i>Mức trung bình theo xác suất</span></div><div class="xsh">Chạm bất kỳ đâu để đóng</div></div>`); }
 
+  /* Chọn người để cướp: bảng riêng nằm trên cùng (như bảng bỏ bài), không nằm trong khung bàn nên không bị dải thông báo, ô người chơi hay bàn đè lên */
+  let cmod=null;
+  function cuopModal(S,ME,api){ const vs=robH!=null&&ME>=0&&S.turn===ME&&S.step==='robber'&&S.phase!=='over'?KH.victims(S,robH,ME):[];
+    if(!vs.length){ if(cmod){ cmod.remove(); cmod=null; } return; }
+    if(!cmod){ cmod=document.createElement('div'); cmod.id='kcuop'; cmod.setAttribute('role','dialog'); cmod.setAttribute('aria-label','Chọn người để cướp'); document.body.appendChild(cmod); cmod.addEventListener('click',onClick); }
+    setH(cmod,`<div class="kcp"><div class="kct"><img src="assets/robber.webp?v=2026112823y" alt="">Cướp 1 lá của ai?</div><div class="kcl">${vs.map(v=>`<button type="button" class="kcn" data-vic="${v}" style="--pc:${PC[v]}">${avt(S,v,api,'s')}<b>${api.esc(S.seats[v].name)}</b><span>${KH.tot(S.P[v].res)} lá</span></button>`).join('')}</div><button type="button" class="kcx" data-a="cuop-lai">Chọn ô khác</button></div>`); }
   function dscModal(S,ME,api,need,P){ if(!need||!P){ if(dmod){ dmod.remove(); dmod=null; } return; }
     if(!dmod){ dmod=document.createElement('div'); dmod.id='kdsc'; document.body.appendChild(dmod); dmod.addEventListener('click',onClick); }
     const sel=dsc.reduce((a,b)=>a+b,0), V='?v=2026112823y';
@@ -600,7 +605,7 @@ const KHUI=(()=>{
     if (d.m){ mode = mode===d.m?null:d.m; rr(); return; }
     if (d.dev){ if(d.dev==='knight') api.act({t:'knight'}); else if(d.dev==='road') api.act({t:'roaddev'}); else { dsel=d.dev; DP=[]; rr(); } return; }
     if (d.pr!=null){ const r=+d.pr; if(dsel==='mono'){ api.act({t:'mono',r}); dsel=null; } else { DP.push(r); if(DP.length===2){ api.act({t:'plenty',r1:DP[0],r2:DP[1]}); dsel=null; } else say('Đã chọn '+KH_RES[r]+', chọn thêm 1 lá'); } return; }
-    const a=d.a; if(early(e))return; if(a==='notice-history'){const hist=root.querySelector('.kh-notice-history');hist.hidden=!hist.hidden;t.setAttribute('aria-expanded',String(!hist.hidden));return;} if(a==='dstat'){ dstat=!dstat; rr(); return; }
+    const a=d.a; if(early(e))return; if(a==='notice-history'){const hist=root.querySelector('.kh-notice-history');hist.hidden=!hist.hidden;t.setAttribute('aria-expanded',String(!hist.hidden));return;} if(a==='cuop-lai'){ robH=null; rr(); return; } if(a==='dstat'){ dstat=!dstat; rr(); return; }
     if(a==='dplus'||a==='dminus'){ const Pm=ME>=0?S.P[ME]:null, nd=S.disc&&S.disc[ME]; if(!Pm||!nd) return; const r=+d.r, sel=dsc.reduce((x,y)=>x+y,0); if(a==='dplus'){ if(sel>=nd){ say('Đã chọn đủ '+nd+' lá — bấm nút Bỏ lá'); return; } if(dsc[r]>=Pm.res[r]) return; dsc[r]++; } else { if(dsc[r]<=0) return; dsc[r]--; } rr(); return; }
     if(a==='dpick'){ const Pm=ME>=0?S.P[ME]:null, nd=S.disc&&S.disc[ME]; if(!Pm||!nd) return; const r=+d.r, sel=dsc.reduce((x,y)=>x+y,0); if(sel>=nd){ say('Đã chọn đủ '+nd+' lá — bấm Bỏ lá để xác nhận'); return; } if(dsc[r]>=Pm.res[r]) return; dsc[r]++; rr(); return; }
     if(a==='dclr'){ dsc=[0,0,0,0,0]; rr(); return; }

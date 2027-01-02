@@ -654,6 +654,16 @@ body.fx-off .gl-card.live .gl-live{animation:none}
 .right-rail .s-badge i{font-size:14px}.right-rail .s-badge b{font-size:15px}.right-rail .s-badge span{font-size:10.5px}
 .right-rail .stat-cta{grid-column:1/-1;margin-top:8px;padding:8px;font-size:14px}
 .g-acts{display:flex!important}
+.van-cho{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:9px 12px;border-radius:16px;background:#fff;border:2px solid #197458;box-shadow:0 4px 14px rgba(16,76,57,.14)}
+.van-cho[hidden]{display:none}
+.van-cho img{flex:none;width:44px;height:44px;border-radius:11px;object-fit:cover}
+.van-cho>div{flex:1 1 auto;min-width:0;line-height:1.3}
+.van-cho b{display:block;font-size:15px;color:#1f2a44;overflow:hidden;text-overflow:ellipsis}
+.van-cho small{display:block;font-size:12.5px;color:#4b5876}
+.van-cho button{flex:none;border:0;cursor:pointer;font:inherit;touch-action:manipulation}
+.van-cho .vc-go{min-height:44px;padding:0 18px;border-radius:13px;background:#197458;color:#fff;font-weight:800;font-size:15px;box-shadow:0 3px 0 #104c39}
+.van-cho .vc-x{width:40px;height:44px;background:none;color:#4b5876;font-size:16px}
+@media (max-width:520px){.van-cho{gap:9px;padding:8px 8px 8px 10px}.van-cho .vc-go{padding:0 13px}.van-cho .vc-x{width:32px}.van-cho b{font-size:14px}}
 .g-card .g-acts:has([data-do="resume"]){flex-wrap:wrap;row-gap:9px}
 .g-acts .g-act.pri[data-do="resume"]{flex:1 0 78px;background:#197458;box-shadow:0 3px 0 #104c39}
 .g-acts [data-do="resume"] + .g-act.pri{flex:1 0 94px}
@@ -1550,6 +1560,7 @@ body.view-frsk #frSkPage{min-height:0;padding-bottom:env(safe-area-inset-bottom,
       <button class="mb-sx" id="mbSearchClose" aria-label="Đóng">✕</button>
       <input id="mbSearchInput" type="search" placeholder="Tìm trò chơi…" autocomplete="off">
     </div>
+    <div class="van-cho" id="vanCho" role="status" hidden></div>
     <section class="hero-row">
       
       <button class="app-strip" data-nav="app" data-pbg-app aria-label="Tải app 1 Ván về điện thoại"><img src="pwa/icon-192.png" alt="" width="40" height="40"><span><b>Tải app 1 Ván về điện thoại</b><small>Mở nhanh từ màn hình chính, chơi toàn màn hình</small></span><em>Tải app</em></button>
@@ -2185,7 +2196,7 @@ function hasRecentRoom(id){
       const key=sessionStorage.getItem('rtb-van')||localStorage.getItem('rtb-last');
       if(!key || !key.startsWith('rtb-van:')) return false;
       const r=JSON.parse(localStorage.getItem(key));
-      return !!(r && (r.owner?r.owner===(localStorage.getItem('pbg-uid')||localStorage.getItem('pbg-id')):key===sessionStorage.getItem('rtb-van')) && /^\d{4}$/.test(r.code) && r.st && r.st.seats && Object.values(r.st.seats).includes(r.sid) && Array.isArray(r.acts) && Array.isArray(r.log)
+      return !!(r && (r.owner?r.owner===(localStorage.getItem('pbg-uid')||localStorage.getItem('pbg-id')):key===sessionStorage.getItem('rtb-van')) && /^[A-Z0-9]{4,6}$/.test(r.code) && r.st && r.st.seats && Object.values(r.st.seats).includes(r.sid) && Array.isArray(r.acts) && Array.isArray(r.log)
         && Number.isFinite(r.t) && r.t<=Date.now() && Date.now()-r.t<6*3600e3);
     }
     const key=roomHistoryKeys[id];
@@ -2283,6 +2294,11 @@ function renderGames(q=''){
   try{ drawLive(); }catch(e){}
 }
 
+/* Còn ván đang chờ mình (lỡ bấm back, đóng tab): nhắc ngay đầu trang, một chạm là về đúng ghế. core/table.js ghi choi:1 lúc rời ván chưa xong */
+function vanDangCho(){ let best=null; GAMES.forEach(g=>{ if(!roomHistoryKeys[g.id]||!hasRecentRoom(g.id)) return; try{ const v=JSON.parse(localStorage.getItem(roomHistoryKeys[g.id])); if(v.choi&&Date.now()-v.t<30*60e3&&(!best||v.t>best.t)) best={g,t:v.t,code:v.code}; }catch(e){} }); return best; }
+function veVanCho(){ const el=$('#vanCho'); if(!el) return; const v=vanDangCho(); el.hidden=!v; gGhi('#vanCho',v?`<img src="games/${v.g.id}/assets/art.jpg?v=1" alt="" width="44" height="44"><div><b>Ván ${esc(v.g.title)} đang chờ bạn</b><small>Phòng ${esc(v.code)} · ghế của bạn vẫn được giữ</small></div><button type="button" class="vc-go" data-do="resume" data-g="${v.g.id}">Vào lại</button><button type="button" class="vc-x" data-vcx="${v.g.id}" aria-label="Bỏ qua ván này">✕</button>`:''); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-vcx]'); if(!b) return; try{ const k=roomHistoryKeys[b.dataset.vcx], v=JSON.parse(localStorage.getItem(k)); delete v.choi; localStorage.setItem(k,JSON.stringify(v)); }catch(x){} veVanCho(); });
+veVanCho(); window.addEventListener('pbg-auth',()=>{ veVanCho(); renderGames(curQ()); }); addEventListener('pageshow',e=>{ if(e.persisted){ veVanCho(); renderGames(curQ()); } });
 let OG_AT=0,OG_DI=''; addEventListener('pageshow',()=>{ OG_AT=0; OG_DI=''; });
 function openGame(id,act){
   /* chạm dồn: lần đầu đã đang mở game thì bỏ qua, không bắt trình duyệt tải lại từ đầu. Mạng chậm, trang mở lâu mà chạm lại ĐÚNG chỗ đó thì giữ tới 10 giây; chạm sang game khác thì chỉ chặn 1,5 giây */ const di=id+'|'+(act||''); if(Date.now()-OG_AT<(di===OG_DI?10000:1500)) return; if(act!=='rules'){ OG_AT=Date.now(); OG_DI=di; }
@@ -2435,7 +2451,7 @@ function connect(){
     let c; try{ c=(window.pbgConnect||mqtt.connect.bind(mqtt))(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
     CLIENTS.push(c);
     c.on('connect',()=>{ c.subscribe(TOPIC+'+'); c.subscribe(OTOPIC+'+'); pubMe(); if(!any){ any=true; const l=$('#live'); if(l){ l.classList.remove('off'); l.innerHTML='<i></i><span>Trực tiếp</span>'; } } });
-    c.on('message',(topic,buf)=>{
+    c.on('message',(topic,buf,pk)=>{
       const txt=buf?buf.toString():'';
       if(topic.startsWith(OTOPIC)){ const id=topic.slice(OTOPIC.length); if(!txt){ delete ONLINE[id]; renderRooms(); return; } try{ const p=JSON.parse(txt); if(p&&typeof p.name==='string'){ p._ts=+p._ts||0; ONLINE[id]=p; renderRooms(); } }catch(e){} return; }
       if(!topic.startsWith(TOPIC))return;
@@ -2443,9 +2459,11 @@ function connect(){
       const sources=roomSources.get(key)||new Set();
       if(!txt){sources.delete(i);if(sources.size)return;roomSources.delete(key);delete ROOMS[key];renderRooms();return;}
       try{ const r=JSON.parse(txt); if(!r||typeof r!=='object'||typeof r.code!=='string') return; r._ts=+r._ts||0;
-        if(!/^[A-Z0-9]{4,6}$/.test(r.code)||!GAMES.some(g=>g.id===r.g)||!Number.isFinite(r._ts)||Date.now()-r._ts>45000||r._ts>Date.now()+30000)return;
+        if(!/^[A-Z0-9]{4,6}$/.test(r.code)||!GAMES.some(g=>g.id===r.g)||!Number.isFinite(r._ts))return;
+        const moi=!!pk&&pk.retain===false, now=Date.now();   /* tin vừa phát thì phòng đang mở thật, dù đồng hồ máy chủ phòng lệch; chỉ soi tuổi tin máy chủ giữ sẵn */
+        if(!moi&&(now-r._ts>45000||r._ts>now+30000))return; r._g=r._ts; r._ts=moi?now:Math.min(now,r._ts);
         sources.add(i);roomSources.set(key,sources);
-        if(ROOMS[key]&&ROOMS[key]._ts>=r._ts)return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
+        if(ROOMS[key]&&ROOMS[key]._g>=r._g&&ROOMS[key].session===r.session)return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
         if(isNew&&r.open&&!r.hide&&Date.now()-PAGE_T>4000&&Date.now()-r._ts<60000&&(+r.n||0)<(+r.max||5)&&window.PBG&&PBG.note&&!(PBG.room&&PBG.room.id===r.g&&PBG.room.code===r.code)){ const g=GAMES.find(x=>x.id===r.g); if(g){ const left=(+r.max||5)-(+r.n||0);
           PBG.note({av:'🎲',html:`<b>${esc(clean(r.host)||'Một người chơi')}</b> vừa mở phòng <b>${esc(g.title)}</b> (mã ${esc(r.code)}), còn ${left} chỗ trống. Vào chơi cùng không?`,link:gameUrl(r.g,r.code,false),k:'room'}); } } }catch(e){}
     });
@@ -2471,7 +2489,7 @@ function glLive(){ if(typeof mqtt==='undefined') return setTimeout(glLive,800); 
 setTimeout(glLive,1500);
 (function load(){ let done=false; const go=()=>{ if(done) return; done=true; connect(); }; if(typeof mqtt!=='undefined') return go(); const s=document.createElement('script'); s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'; s.onload=go; document.head.appendChild(s); if(window.PBG_WS) setTimeout(go,5000); })();
 </script>
-<script src="core/account.js?v=44"></script>
+<script src="core/account.js?v=635"></script>
 <script>
 (function(){ const box=document.getElementById('sideGames'); if(!box||typeof GAMES==='undefined') return;
   const A=g=>`<a href="games/${g.id}/index.html" data-go="${g.id}"><span class="st">${THUMBS[g.id]?THUMBS[g.id]():''}</span><span>${g.title}</span></a>`;
