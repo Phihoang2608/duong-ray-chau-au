@@ -13,10 +13,10 @@ const Cards = (()=>{
   // vị trí ghế quanh bàn hình bầu dục: ghế 0 (bạn) ở dưới giữa
   function seatXY(n, rel){ const a=Math.PI/2 + rel*2*Math.PI/n; return {x:50+45*Math.cos(a), y:53+35*Math.sin(a)}; }
   const CSS=`
-  .pc{--cw:clamp(44px,5.4vw,72px);width:var(--cw);height:calc(var(--cw)*1.42);border-radius:8px;background:linear-gradient(160deg,#fff,#f4f1ea);border:1px solid #cfc8b8;box-shadow:0 3px 8px rgba(0,0,0,.25);position:relative;color:#1b1b1b;flex:none;user-select:none;transition:transform .18s,box-shadow .18s}
+  .pc{--cw:clamp(44px,5.4vw,72px);width:var(--cw);height:calc(var(--cw)*1.42);border-radius:min(8px,calc(var(--cw)*.14));background:linear-gradient(160deg,#fff,#f4f1ea);border:1px solid #cfc8b8;box-shadow:0 3px 8px rgba(0,0,0,.25);position:relative;color:#1b1b1b;flex:none;user-select:none;transition:transform .18s,box-shadow .18s}
   .pc.red{color:#c8283a}
   .pc .tl,.pc .br{position:absolute;font-size:calc(var(--cw)*.22);line-height:1;font-weight:bold;text-align:center}
-  .pc .tl{left:5px;top:5px}.pc .br{right:5px;bottom:5px;transform:rotate(180deg)}
+  .pc .tl{left:min(5px,calc(var(--cw)*.1));top:min(5px,calc(var(--cw)*.1))}.pc .br{right:min(5px,calc(var(--cw)*.1));bottom:min(5px,calc(var(--cw)*.1));transform:rotate(180deg)}
   .pc .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.5)}
   .pc.court .mid{flex-direction:column;font-size:calc(var(--cw)*.3);background:linear-gradient(135deg,rgba(255,211,107,.25),rgba(138,92,246,.12));margin:16% 18%;border-radius:4px;border:1px solid rgba(0,0,0,.12)}
   .pc.court .mid b{font-size:calc(var(--cw)*.36)}
