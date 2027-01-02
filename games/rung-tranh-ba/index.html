@@ -386,7 +386,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <script>/* màn chờ che kín cho tới khi trang đầu đủ chữ, đủ hình; các file dưới đây đứng sau nó để màn chờ hiện ngay */ try { const c = document.querySelector('#loading .ld-c'), h = location.hash; if (!h && sessionStorage.getItem('rtb-van')) c.textContent = 'Đang vào lại ván…'; else if (h === '#go-create') c.textContent = 'Đang mở phòng…'; } catch (e){}</script>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="../../core/wsmqtt.js?v=3"></script>
-<script src="../../core/room.js?v=629"></script>
+<script src="../../core/room.js?v=630"></script>
 <script src="../../core/lobby-room.js?v=1"></script>
 <script src="../../core/bots.js?v=1"></script>
 <div id="top"><span id="chip_cat"></span><span id="chip_bird"></span><span id="chip_wood"></span><span id="chip_vag"></span><span id="chipRound"></span><button type="button" id="lenh" ></button></div>
@@ -399,7 +399,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 <div id="dice"></div>
 <div id="over"><div class="box" role="dialog" aria-labelledby="overT"><div class="hinh" id="overI"></div><div class="noi"><h1 id="overT"></h1><div id="overP"></div><div class="nut3"><button class="primary" id="again">Chơi lại</button><button type="button" id="overMoi">Tạo phòng mới</button><button type="button" id="overThoat">Thoát game</button></div></div></div></div>
 
-<script src="../../core/account.js?v=629"></script>
+<script src="../../core/account.js?v=630"></script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -1965,7 +1965,8 @@ function lkDetail(key){
 }
 function lkProgress(e){
   const r=rel(e), n=AID_NEED[r], done=S.vag.aidN[e]||0;
-  return `<span class="lkTrack">${RELN.slice(1).map((name,j)=>`<i class="${j<=r?'filled':''}"></i>`).join('')}</span>${n ? `<small>Giúp ${done}/${n}</small>` : ''}`;
+  const note = r < 0 ? 'Không thân hơn được' : r >= 3 ? 'Mỗi lần giúp +2đ' : `<span class="dai">Giúp ${done}/${n} → ${RELN[r + 2]} +${AID_VP[r]}đ</span><span class="ngan">Giúp ${done}/${n} → +${AID_VP[r]}đ</span>`;
+  return `<span class="lkTrack" role="img" aria-label="${relName(e)}">${RELN.slice(1).map((name,j)=>`<i class="${j<=r?'filled':''}${j===r?' cur':''}"></i>`).join('')}</span><small class="lkNote">${note}</small>`;
 }
 function lkMeter(){
   const v=S.vag;
@@ -4221,6 +4222,7 @@ function theLM(){
 const trongTui = i => !luat9() || !(i.st === 'r' && ['tea', 'coin', 'bag'].includes(i.k)), demTui = () => S.vag.items.filter(trongTui).length;
 const TUIL = () => 6 + 2 * S.vag.items.filter(i => i.k === 'bag' && i.st === 'r').length;
 const DOI2 = `<em>2${LAB}</em>`;
+const CONGDUNG = {boots: 'Đi', sword: 'Đánh', torch: 'Lục soát', tea: 'Làm mới', crossbow: 'Bắn', hammer: 'Sửa · Chế', bag: 'Chứa đồ', coin: 'Rút bài'};
 function doNhiemVu(q){
   const con = S.vag.items.slice();
   return q.i.map(k => {
@@ -4232,8 +4234,8 @@ const dungKhu = q => CL[S.vag.at]?.suit === q.s;
 function theLK(){
   const co = q => doNhiemVu(q).map(({k, st}) => `<i class="${st === 'r' ? '' : 'thieu'}" aria-label="${ITEMS[k].n}, ${TTM[st] || 'chưa có'}">${itI(k)}</i>`).join('');
   const lam = q => S.turn === 'vag' && S.phase === 'day' && !noAct('quest') && dungKhu(q) && questReady(q);
-  return `<div class="tui">${Object.keys(ITEMS).map(k => { const L = S.vag.items.filter(i => i.k === k); return `<button type="button" data-gt="mon:${k}" class="${!L.length ? 'mo' : L.length > 2 ? 'dong3' : ''}"><b>${ITEMS[k].n} · ${L.length}</b><span>${(L.length ? L : [{k, st: ''}]).map(i => `<i class="${i.st}" aria-label="${TTM[i.st] || 'chưa có'}">${itI(k)}</i>`).join('')}</span></button>`; }).join('')}</div>
-    <div class="nvw"><div class="tnv">${!S.vag.qf.length?'<button type="button" data-gt="nvm:empty">Nhiệm vụ · 0</button>':''}${S.vag.qf.map((q, i) => `<button type="button" data-gt="nvm:${i}" class="s-${q.s}${lam(q) ? ' san' : ''}"><b>${sI(q.s)}<span>${q.n}</span>${lam(q) ? `<i aria-label="Làm được ngay">${TICH}</i>` : ''}</b><span class="can">${co(q)}</span><small>${S.dom.vag ? 'Rút ' : `<u>${cong(S.vag.qd[q.s] + 1)} điểm</u>hoặc `}${DOI2}</small></button>`).join('') || '<p>Đã hết nhiệm vụ.</p>'}</div>
+  return `<div class="tui">${Object.keys(ITEMS).map(k => { const L = S.vag.items.filter(i => i.k === k); return `<button type="button" data-gt="mon:${k}" class="${!L.length ? 'mo' : L.length > 2 ? 'dong3' : ''}"><b>${ITEMS[k].n} · ${L.length ? L.filter(i => i.st === 'r').length + '/' + L.length : 0}</b><em class="cd">${CONGDUNG[k]}</em><span>${(L.length ? L : [{k, st: ''}]).map(i => `<i class="${i.st}" aria-label="${TTM[i.st] || 'chưa có'}">${itI(k)}</i>`).join('')}</span></button>`; }).join('')}</div>
+    <div class="nvw"><div class="tnv">${S.vag.qf.length ? '' : ''}${S.vag.qf.map((q, i) => `<button type="button" data-gt="nvm:${i}" class="s-${q.s}${lam(q) ? ' san' : ''}"><b>${sI(q.s)}<span>${q.n}</span>${lam(q) ? `<i aria-label="Làm được ngay">${TICH}</i>` : ''}</b><span class="can">${co(q)}</span><small>${S.dom.vag ? 'Rút ' : `<u>${cong(S.vag.qd[q.s] + 1)} điểm</u>hoặc `}${DOI2}</small></button>`).join('')}${Array.from({length: Math.max(0, 3 - S.vag.qf.length)}, () => '<button type="button" data-gt="nvm:empty" class="trong"><b><span>Ô nhiệm vụ trống</span></b><span class="can"><small>Chưa có nhiệm vụ. Hết bài nhiệm vụ để lật thêm.</small></span></button>').join('')}</div>
       <div class="xnv"><h5>Đã xong</h5><p>${SUITS3.map(k => `<button type="button" data-gt="nv:${k}">${sI(k)}<b>${S.vag.qd[k]}</b></button>`).join('')}</p></div></div>
     <div class="qhe"><h5>Quan hệ</h5>${S.order.filter(x => x !== 'vag').map(x => `<button type="button" data-gt="qh:${x}" class="${S.vag.rel[x] < 0 ? 'thu' : S.vag.rel[x] === 3 ? 'ban' : ''}"><img src="${avF(x)}" alt=""><span>${FAC[x].short}<b>${relName(x)}</b>${lkProgress(x)}</span></button>`).join('')}</div>`;
 }
@@ -4280,7 +4282,7 @@ function giai(f, k){
   if (f === 'vag' && k.startsWith('mon:')){ const m = k.slice(4), L = S.vag.items.filter(i => i.k === m); return {ten: `${ITEMS[m].n}: ${L.length ? 'có ' + L.length : 'chưa có'}`, h: `<p>${DUNGDO[m]}</p>${m==='hammer' && laMinh(f) ? lkHammer() : ''}${L.length ? `<ul class="dsk">${L.map(i => `<li>${itI(m)}<span>${ITEMS[m].n}</span><b>${TTM[i.st]}</b></li>`).join('')}</ul>` : ''}<p>Buổi sáng làm mới ${3 + 2 * S.vag.items.filter(i => i.k === 'tea' && i.st === 'r').length} món đã dùng. Sửa đồ bằng Búa hoặc nghỉ đêm trong rừng. Kiểm lâm còn có thể dùng Ẩn náu.</p>`}; }
   const THUONG = b => S.dom.vag ? 'Xong thì rút 2 lá.' : `Xong thì chọn một trong hai: được ${cong(S.vag.qd[b] + 1)} điểm, hoặc rút 2 lá.`;
   if (f === 'vag' && k.startsWith('nv:')){ const b = k.slice(3), n = S.vag.qd[b]; return {ten: `Nhiệm vụ ${SUITVN[b]}: đã xong ${n}`, h: `<p>Mỗi nhiệm vụ ${SUITVN[b]} đã xong, tính cả cái vừa xong, đáng 1 điểm.</p><p>Nhiệm vụ ${SUITVN[b]} kế tiếp: ${THUONG(b).replace(/^Xong thì /, '')}</p>`}; }
-  if (f==='vag' && k==='nvm:empty') return {ten:'Nhiệm vụ · 0',h:'<p>Đã hết nhiệm vụ.</p>'};
+  if (f==='vag' && k==='nvm:empty') return {ten:'Ô nhiệm vụ trống',h:'<p>Có tối đa 3 nhiệm vụ ngửa cùng lúc. Ô này đang trống vì chồng nhiệm vụ đã hết bài để lật thêm. Làm xong một nhiệm vụ thì lá mới được lật vào đúng ô trống.</p>'};
   if (f === 'vag' && k.startsWith('nvm:')){ const q = S.vag.qf[+k.slice(4)]; if (!q) return null; return {ten: `${q.n} · Khu ${SUITVN[q.s]}`, h: `<p>${dungKhu(q) ? 'Đã đứng đúng khu.' : 'Cần đến một khu ' + SUITVN[q.s] + '.'} Dùng hai món sẵn sàng vào ban ngày.</p><ul class="dsk">${doNhiemVu(q).map(({k, st}) => `<li>${itI(k)}<span>${ITEMS[k].n}</span><b>${({r: 'Sẵn sàng', x: 'Đã dùng', d: 'Bị hỏng'})[st] || 'Chưa có'}</b></li>`).join('')}</ul><p>${THUONG(q.s)}</p><p>Xong một nhiệm vụ thì lật nhiệm vụ mới, trên bàn luôn có 3 cái cho tới khi hết.</p>`}; }
   if (f === 'vag' && k.startsWith('qh:')){ const e = k.slice(3), r = S.vag.rel[e]; return {ten: `${FAC[e].name}: ${relName(e)}`, h: r < 0 ? '<p>Đang là kẻ thù: vào khu họ làm chủ tốn 2 giày, và chỉ giúp họ để lấy món họ đã chế tạo, không thân hơn. Bù lại, mỗi quân của họ bị loại được thêm điểm.</p>' : r === 3 ? '<p>Đã là đồng minh: mỗi lần giúp được 2 điểm, dắt quân họ đi cùng được, đánh nhau cũng nhờ được quân họ.</p>' : `<p>Đã giúp ${S.vag.aidN[e]}/${AID_NEED[r]} lần. Giúp thêm ${AID_NEED[r] - S.vag.aidN[e]} lần trong cùng lượt thì lên ${RELN[r + 2]}, được ${cong(AID_VP[r])} điểm.</p><p>Trung lập → Thân thiện → Thân thiết → Đồng minh. Mỗi nấc cần lần lượt 1, 2 và 3 lần giúp trong cùng lượt. Loại lính của phe này sẽ khiến họ thù địch.</p>`}; }
   if (k.startsWith('tai:')){ const i = +k.slice(4), t = TAI[f]()[i], d = (TAIDAY[f] || [])[i]; return {ten: t[1], h: `${f === 'cat' && i < 2 && !S.cl[S.kc].keep ? '<p class="vd">Pháo đài đã bị phá. Khả năng này không còn hiệu lực.</p>' : ''}<p>${d ? d[0] : t[2]}</p>${d ? `<p class="vd"><b>Ví dụ</b>${d[1]}</p>` : ''}${f === 'bird' && i === 2 ? `<p>${t[2]}</p>` : ''}`}; }
