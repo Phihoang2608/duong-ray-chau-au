@@ -46,7 +46,7 @@ test('bấm nút 10 lần liên tiếp: chỉ tính một nước', async ({ duo
 test('khách tải lại trang giữa ván: về đúng ghế, không mất bài', async ({ duo }) => {
   test.slow(); await open(duo, G); const { A, B } = duo; for (const p of [A.page, B.page]) await settle(p, 100); const seat = (await st(B.page)).me;
   await B.page.reload(); await B.page.waitForTimeout(800); await dismiss(B.page); await autopilot(B.page, G);
-  if (await B.page.locator('#j-go').count()) await B.page.click('#j-go'); else await B.page.locator('#m-resume').click();
+  /* V 629: tải lại giữa ván là tự về ghế, không phải bấm gì */
   await B.page.waitForFunction(() => window.__ap?.S && __ap.ME >= 0, null, { timeout: 30000 }); expect((await st(B.page)).me).toBe(seat); expect((await st(B.page)).seats.length).toBe(2);
   await converge(duo); expect((await st(A.page)).seats).toEqual((await st(B.page)).seats);
 });
