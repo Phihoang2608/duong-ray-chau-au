@@ -138,7 +138,10 @@ export async function scan(page) {
   });
 }
 /* Lỗi phải còn đó ở hai lần soi cách nhau: loại các lớp phủ thoáng qua */
-export async function scanStable(page) { const a = await scan(page); if (!a.length) return a; await page.waitForTimeout(700); /* đồng hồ dừng nhưng hoạt ảnh CSS vẫn chạy: chờ cho đứng yên */ const b = new Set(await scan(page)); return a.filter(x => b.has(x)); }
+export async function scanStable(page) { const a = await scan(page); if (!a.length) return a; await page.waitForTimeout(700); /* đồng hồ dừng nhưng hoạt ảnh CSS vẫn chạy: chờ cho đứng yên */
+  /* máy thử nghẽn thì 0,7 giây chưa đủ cho hoạt ảnh 0,45 giây chạy hết (03/01/2027: lá Tiến Lên còn đang bay từ tay vào giữa bàn bị tính là "bài đè bài"). Chờ hoạt ảnh có hồi kết chạy xong, tối đa 8 giây; bố cục sau khi đứng yên vẫn soi y như cũ */
+  await Promise.race([page.evaluate(() => Promise.all(document.getAnimations().filter(x => x.playState !== 'paused' && Number.isFinite(x.effect?.getComputedTiming().endTime)).map(x => x.finished.catch(() => { }))).then(() => 1)).catch(() => { }), page.waitForTimeout(8000)]);
+  const b = new Set(await scan(page)); return a.filter(x => b.has(x)); }
 /* Game vẽ 3D nặng: máy thử không có card đồ hoạ nên không tua đồng hồ được, chơi theo thời gian thật */
 export const REAL = new Set(['co-ty-phu', 'rung-tranh-ba', 'duong-mon']);
 /* Mọi game vẽ 3D: khởi động chậm trên máy thử, và hình vẽ không giống hệt nhau giữa hai lần nên không so từng điểm ảnh */
