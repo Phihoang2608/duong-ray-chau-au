@@ -1,10 +1,10 @@
 {
  "_": "Màn nào ĐỔI GIAO DIỆN CÓ CHỦ Ý thì khai ở đây: tên game (hoặc trang-chu) và lý do. Chỉ có hiệu lực với đúng số V ghi bên dưới, lần sau phải khai lại.",
- "V": 638,
+ "V": 641,
  "man": {
-  "sam-loc": "V 638: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
-  "tien-len": "V 638: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
-  "tlmb": "V 638: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
-  "trang-chu": "V 638: thanh đầu trang ở máy nhỏ thu gọn để avatar không bị đẩy ra ngoài màn 360 (bài thử thanh-tren-may-nho)."
+  "sam-loc": "V 641: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
+  "tien-len": "V 641: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
+  "tlmb": "V 641: bài dài giữa bàn xếp chồng mép, ô người đối diện xếp ngang để không che bài (bài thử bai-dai-giua-ban). Phi 02/01/2027 yêu cầu sửa các nhóm kiểm thử đỏ.",
+  "trang-chu": "V 641: thanh đầu trang ở máy nhỏ thu gọn để avatar không bị đẩy ra ngoài màn 360 (bài thử thanh-tren-may-nho). Main cũng vừa có thêm hai thẻ game Tiệm Vá Chăn, Chăn Ấm Mèo Ngoan."
  }
 }

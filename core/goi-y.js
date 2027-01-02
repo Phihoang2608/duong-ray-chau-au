@@ -25,6 +25,8 @@
    'the-gang':['Băng Cướp','Cả bàn cùng một phe: mở đủ 3 két là thắng','Không được nói bài, chỉ được xếp chip. Hiểu nhau không?','Trò hợp tác, không ai phải thua một mình'],
    'van-dong-vien':['Vận Động Viên Phép Thuật','36 nhân vật, mỗi người một chiêu quái đản','Quả Chuối làm cả sân trượt chân, bạn né được không?','Đổ xúc xắc là chạy, luật học trong một phút'],
    'gach-bong':['Nghệ Nhân Gạch Bông','Lấy đúng số gạch cho đầy hàng, dư một viên là vỡ','Lát được cả cột dọc không? Thưởng 7 điểm','Luật dễ nhớ, càng chơi càng nhiều nước hay'],
+   'va-chan':['Tiệm Vá Chăn','Khâu kín ô 7×7 trước là được thêm 7 điểm','Đi chậm một bước, mua thêm được một mảnh','Trò hai người, tính toán mà vẫn thư giãn'],
+   'chan-meo':['Chăn Ấm Mèo Ngoan','Ghép đúng hoa văn là mèo tới nằm trên chăn','Một mảnh vải mà vừa được mèo vừa được cúc','Mười chú mèo, mỗi ván gặp ba con khác nhau'],
    'den-long':['Đêm Hội Đèn Lồng','Đoán trúng lá người khác là họ tắt đèn ngay','Giữ kín Thỏ Ngọc tới cuối vòng được không?','Mỗi vòng chỉ một hai phút, luật dễ nhớ'],
    'lat-7':['Liều Hay Dừng','Rút thêm một lá nữa thôi… hay dừng?','Đủ 7 số khác nhau: thưởng ngay 15 điểm','Luật học trong 1 phút, tham là bùng!'],
    'ganh-xiec':['Gánh Xiếc','Không được xếp lại bài trên tay, khó mà vui','Lật ngược cả tay bài, thế cờ đổi luôn','Đánh hay nhặt? Một quyết định đổi cả ván'],
