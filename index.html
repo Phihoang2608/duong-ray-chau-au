@@ -2347,8 +2347,8 @@ function roomThumb(id){ const h=THUMBS[id]?THUMBS[id]():''; return /^\s*<video/.
    Đang chạm thì chưa vẽ lại; danh sách vừa đổi chưa tới 0,6 giây (tính theo lúc ngón tay chạm thật, máy chậm xử lý muộn cũng đúng) thì cú chạm tính cho phòng người chơi nhìn thấy lúc đưa tay, không tính cho phòng vừa trôi tới. */
 let CHAM=0, CHAMT=0, NUTCU=[]; let GIU={f:'',k:[]};   /* thứ tự phòng đang hiện */
 { const L=$('#roomList'), tha=()=>setTimeout(()=>{ CHAM=0; },60); L.addEventListener('pointerdown',()=>{ CHAM=Date.now(); },true); for(const k of ['pointercancel','click']) L.addEventListener(k,tha,true); addEventListener('pointerup',()=>{ if(CHAM) setTimeout(()=>{ CHAM=0; },400); },true);
-  L.addEventListener('click',e=>{ const c=NUTCU.find(c=>e.timeStamp-c.t<600); if(!e.detail||!c) return; const a=e.target.closest('a.room-act'), cu=c.L.find(q=>e.clientX>=q.l&&e.clientX<=q.r&&e.clientY>=q.t&&e.clientY<=q.b); if(!a&&!cu||a&&cu&&a.getAttribute('href')===cu.href) return;
-    e.preventDefault(); e.stopImmediatePropagation(); if(!cu) return; NUTCU=[]; const n=document.createElement('a'); n.href=cu.href; n.dataset.go=cu.go; n.className='room-act'; n.hidden=true; L.append(n); n.click(); n.remove(); },true); }
+  L.addEventListener('click',e=>{ if(!e.detail) return; const a=e.target.closest('a.room-act'); let cu=null; for(const c of NUTCU) if(e.timeStamp-c.t<600&&!cu) cu=c.L.find(q=>e.clientX>=q.l&&e.clientX<=q.r&&e.clientY>=q.t&&e.clientY<=q.b); if(!cu||a&&a.getAttribute('href')===cu.href) return;   /* chỗ này trước đó trống thì bấm phòng nào vào phòng đó */
+    e.preventDefault(); e.stopImmediatePropagation(); NUTCU=[]; const n=document.createElement('a'); n.href=cu.href; n.dataset.go=cu.go; n.className='room-act'; n.hidden=true; L.append(n); n.click(); n.remove(); },true); }
 function renderRooms(){
   const now=Date.now();
   const list=Object.values(ROOMS).filter(r=>now-r._ts<45000&&(!r.hide||r.rt))  /* phòng riêng tư (rt) vẫn hiện, nhưng không có nút và không lộ mã */.sort((a,b)=>(b.open-a.open)||((a.solo?1:0)-(b.solo?1:0))||((+b.n||0)-(+a.n||0))||String(a.code).localeCompare(String(b.code)));
