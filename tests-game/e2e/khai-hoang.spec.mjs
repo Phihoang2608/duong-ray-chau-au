@@ -34,6 +34,9 @@ test('người thiếu tài nguyên: nghe tiếng thì có bảng; người mờ
   await expect(bang(B)).toBeHidden({ timeout: 15000 }); expect(Date.now() - t0, 'không từ chối tức khắc').toBeGreaterThan(4500); await expect(A.page.locator('.kh-notice')).toContainText('Không ai muốn trao đổi với bạn', { timeout: 6000 });
   expect(await lo(A)).toEqual([]); expect(await A.page.evaluate(() => __S.offer)).toBe(null); khongLoi(A, B); });
 
+/* 02/01/2027: nền mờ của bảng lời mời không còn là nút (bài soi bố cục báo "bị che" khi 6 người mời nhau); bấm vào nền vẫn phải đóng bảng */
+test('bấm ra nền ngoài bảng lời mời thì bảng đóng, lời mời vẫn còn', async ({ ban }) => { const { A, B } = await ban.phong(1); await dat(A, A.ghe, { [A.ghe]: [2, 0, 0, 0, 0] }); await moi(A, GO, GACH, B.ghe); await expect(bang(B)).toBeVisible({ timeout: 6000 }); await B.page.waitForTimeout(700);
+  expect(await B.page.evaluate(() => document.querySelector('.kh-offer-layer .kh-ref-backdrop').tagName)).toBe('DIV'); await B.page.mouse.click(5, 300); await expect(bang(B)).toBeHidden(); expect(await B.page.evaluate(() => !!__S.offer)).toBe(true); khongLoi(A, B); });
 test('bấm Từ chối: người mời thấy tên người không muốn, không có lý do', async ({ ban }) => { const { A, B } = await ban.phong(1); await dat(A, A.ghe, { [A.ghe]: [2, 0, 0, 0, 0] }); await moi(A, GO, GACH, B.ghe); await expect(bang(B)).toBeVisible({ timeout: 6000 }); await B.page.waitForTimeout(500); await B.page.click('.kh-offer-layer [data-a=no]');
   await expect(bang(B)).toBeHidden(); await expect(A.page.locator('.kh-notice')).toContainText('Lương không muốn trao đổi với bạn', { timeout: 6000 }); expect(await lo(A)).toEqual([]); khongLoi(A, B); });
 
