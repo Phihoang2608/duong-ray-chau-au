@@ -110,7 +110,7 @@ const KHART=(()=>{
     return o; }
   // ---------- quân cờ ----------
   function shade(c,v){ return v>0?mix(c,'#ffffff',v):mix(c,'#000000',-v); }
-  const HSPR={'#e11d48':'red','#2563eb':'blue','#16a34a':'green','#f8fafc':'white','#a855f7':'purple','#facc15':'yellow'};
+  const HSPR={'#e11d48':'red','#2563eb':'blue','#16a34a':'green','#f8fafc':'white','#a855f7':'purple','#f59e0b':'yellow'};
   function house(x,y,c,city,z){ const big=!z; z=z||1.5; const n=HSPR[c]||'red', pl=big?`<ellipse cx="0" cy="${city?12:10.5}" rx="${city?17:11}" ry="${city?4.4:3.2}" fill="#2a1606" opacity=".3"/>`:`<ellipse cx="0" cy="10" rx="12" ry="3.6" fill="#6b4423" opacity=".35"/>`;
     if(city) return `<g transform="translate(${f(x)},${f(y)}) scale(${z})">${pl}<image class="kh-piece-art kh-city" href="assets/cb-${n}.webp?v=2026112823y" x="-20.77" y="-25.77" width="41.54" height="41.54" preserveAspectRatio="none"/></g>`;
     return `<g transform="translate(${f(x)},${f(y)}) scale(${z})">${pl}<image class="kh-piece-art kh-house" href="assets/hb-${n}.webp?v=2026112823y" x="-13.19" y="-16.59" width="26.38" height="27.78" preserveAspectRatio="none"/></g>`; }

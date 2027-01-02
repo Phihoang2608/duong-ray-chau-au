@@ -19,7 +19,7 @@ const KHUI=(()=>{
   `;
   document.head.appendChild(fontStyle);
   let robberLayoutKey='', robberLayout=null;
-  const PC=['#e11d48','#2563eb','#16a34a','#f8fafc','#a855f7','#facc15'];   // đỏ, xanh dương, xanh lá, trắng, tím, vàng (5–6 người)
+  const PC=['#e11d48','#2563eb','#16a34a','#f8fafc','#a855f7','#f59e0b'];   // đỏ, xanh dương, xanh lá, trắng, tím, cam vàng (5–6 người)
   const A=KHART, R=A.R;
   let f1=v=>Math.round(v*10)/10, lastVp={}, lastArgs=null, root=null, prevAw={}, pop=null, mode=null, robH=null, lastEv=null, tg=0, tw=3, og=0, oq=1, ow=3, on=1, ot=-1, dsel=null, DP=[], boardSig='', sayTxt='', sayUntil=0, sayTm=null, dsc=[0,0,0,0,0];
   const KH_TIP={knight:'Hiệp sĩ: dời kẻ cướp sang ô khác và lấy trộm 1 lá của người có nhà ở ô đó. Ai dùng từ 3 hiệp sĩ trở lên và nhiều nhất sẽ nhận Quân đội mạnh nhất (+2 điểm).',vp:'Điểm thưởng: mỗi thẻ được +1 điểm ẩn, không cần dùng. Đủ điểm là thắng.',road:'Làm đường: xây ngay 2 đường miễn phí.',plenty:'Được mùa: lấy 2 tài nguyên bất kỳ từ ngân hàng.',mono:'Độc quyền: chọn 1 loại tài nguyên, mọi người phải đưa bạn toàn bộ số lá loại đó.'};
