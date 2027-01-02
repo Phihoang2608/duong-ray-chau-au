@@ -33,7 +33,7 @@ const PeerRoom = {
       const api = {
         name:channelName, id:myId, session:opts?.session || (opts?.host ? myId : ''),
         // Only read host metadata until an explicit join has been checked.
-        waitHost(test,ms=16000){
+        waitHost(test,ms=opts?.cho||16000){
           return new Promise(resolve=>{
             let off=()=>{},timer,probeT,retryT;
             const finish=value=>{clearTimeout(timer);clearTimeout(probeT);clearTimeout(retryT);off();waits.delete(cancel);resolve(value)};
