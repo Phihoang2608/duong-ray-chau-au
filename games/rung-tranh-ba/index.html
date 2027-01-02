@@ -297,7 +297,7 @@ html body .rbn button.k{border-color:#f3b7ae!important;background:#fff1ef!import
 @media(max-height:480px){:root{--ch:32px;--gap:5px}}
 @media(orientation:portrait) and (max-width:760px){:root{--ch:38px;--gap:5px}}
 </style>
-<link rel="stylesheet" href="do-choi/giao-dien.css?v=76">
+<link rel="stylesheet" href="do-choi/giao-dien.css?v=77">
 <script type="importmap">
 {"imports":{"three":"../../core/vendor/three.module.min.js","three/addons/":"../../core/vendor/addons/"}}
 </script>
@@ -3423,7 +3423,7 @@ const MENU_F = {cat: ['Đội Mèo', 'Hầu tước: xây xưởng, tuyển quâ
 
 /* ---------- CHƠI ONLINE (nhiều người, mỗi người một máy) ---------- */
 let REPLAY = false, BARCLICK = null;
-const LUATV = 11;                                  // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
+const LUATV = 12;                                  // số bản luật máy này biết. Phòng online chơi theo bản thấp nhất trong phòng để không máy nào lệch
 const NET = {on: false, fac: null, applied: 0, acts: [], room: null, code: '', host: false, step: 'online', started: false, err: '', pumping: false};
 const VIEWA = ['catboard', 'birdboard', 'woodboard', 'vagboard', 'camA', 'camB'];
 /* sid: mã chỗ ngồi. Tải lại trang thì phòng cấp mã mới, nhưng người đó vẫn mang mã chỗ ngồi cũ nên cả phòng nhận ra đúng người */
@@ -3446,8 +3446,8 @@ function netStatus(){
   const link=location.origin+location.pathname+'#p-'+code;
   window.PBG?.syncRoom?.({code,title,id,link,rid:room.session},title+' · phòng '+code,NET.on&&NET.fac&&!S.over?2:0);
   if(!NET.host){if(room.lastListing){room.lastListing='';room.announce(null)}return}
-  const names=netPeers().map(x=>clN(x.p.nm)||'Người chơi');
-  const a={g:id,t:title,code,host:netName(NET.id),open:!NET.started,n:names.length,max:4,names};
+  const names=netPeers().filter(x=>!(NET.started&&x.p.xem)).map(x=>clN(x.p.nm)||'Người chơi');
+  const a={g:id,t:title,code,host:netName(NET.id),open:!NET.started,n:names.length,max:4,names,...(NET.on&&choXem()&&gheMay(NET.st).length?{w:1}:{})};
   const key=JSON.stringify(a);
   if(room.lastListing!==key){room.lastListing=key;room.announce(a)}
 }
@@ -3482,7 +3482,8 @@ async function netJoin(code, host, invitation=false){
       room.session=p._room||'';
       const st=p.start2||p.start;
       if(st){
-        const v=Object.keys(localStorage).filter(k=>k.startsWith(VANK+code+':')).map(docVan).find(v=>v&&v.st.seed===st.seed&&Object.values(st.seats).includes(v.sid));
+        const v=Object.keys(localStorage).filter(k=>k.startsWith(VANK+code+':')).map(docVan).find(v=>v&&v.st.seed===st.seed&&Object.values(gheVan(st)).includes(v.sid));
+        if(!v&&(st.rv||1)>=12&&gheMay(st).length)return await netXem(room,code,st,ticket);
         if(!v||p.kick?.includes(v.sid))throw Error('Ván đã bắt đầu. Bạn không có chỗ trong ván này.');
         if(room.peers().some(x=>!x.sameTab&&(x.presence.sid||x.peer)===v.sid))throw Error('Chỗ này đang mở ở thiết bị khác.');
         room.leave();cleanInvite();return vaoLai(v);
@@ -3498,7 +3499,7 @@ async function netJoin(code, host, invitation=false){
     NET.err = 'Không vào được phòng: ' + String(e.message||e).replace(/[<>&]/g,''); NET.room = null; menuStep('online'); }
 }
 function netOnPeers(){
-  if (NET.vao||!NET.room) return;
+  if (NET.vao||!NET.room) return; guiVan();
   const me = NET.room && NET.id, hp0 = netPeers().find(x => x.p.host && !x.me);
   if (hp0 && Array.isArray(hp0.p.kick) && hp0.p.kick.includes(me)){ try { unbindNet(); } catch (e){} xoaVan(); NET.room = null; NET.on = false; NET.started = false; NET.err = 'Bạn đã được chủ phòng mời ra khỏi phòng.'; showMenu && showMenu(); menuStep('home'); return; }
   const xf = netPeers().find(x => !x.me && x.p.xfer && x.p.xfer.id === me && Date.now() - (+x.p.xfer.t || 0) < 90000);
@@ -3598,8 +3599,8 @@ function netHostStart(){
   NET.room.presence(st.rv > 1 ? {start2: st} : {start: st}); netBegin(st);      // máy bản cũ vào xem sau không hiểu start2 nên đứng ngoài, không xem ván sai
 }
 function netBegin(st, lai){
-  if (NET.started) return; NET.started = true; NET.st = st; NET.log = lai ? lai.log : [];
-  NET.fac = FACS.find(f => st.seats[f] === NET.id) || null; NET.on = true; NET.rv = st.rv || 1; NET.applied = 0; NET.acts = lai ? lai.acts : []; NET.seats = st.seats; Object.keys(TENP).forEach(k => delete TENP[k]);
+  if (NET.started) return; NET.started = true; NET.st = st; NET.cho = null; NET.goi = ''; NET.het = false; NET.log = lai ? lai.log : [];
+  NET.fac = FACS.find(f => gheVan(st)[f] === NET.id) || null; NET.on = true; NET.rv = st.rv || 1; NET.applied = 0; NET.acts = lai ? lai.acts : []; NET.seats = {...st.seats}; Object.keys(TENP).forEach(k => delete TENP[k]);
   NET.room.presence({acts: NET.acts,seed:st.seed});
   window.__seed = st.seed;
   FACS.forEach(x => { ACTIVE[x] = st.act ? !!st.act[x] : true; S.ai[x] = !st.seats[x]; AIFLAG[x] = !st.seats[x]; AILV[x] = (st.lv && st.lv[x]) || 'med'; });
@@ -3623,7 +3624,7 @@ function netGate(ev){
   NET.acts.push(e); NET.log[e[0]] = e; ghiVan(); NET.room.presence({acts: NET.acts.slice()});
   return false;
 }
-function netAll(){ const m = {}; NET.log.forEach(e => { if (e) m[e[0]] = e; }); netPeers().forEach(x => { if (x.me||x.p.seed&&x.p.seed!==NET.st.seed||!Object.values(NET.st.seats).includes(x.id)) return; (x.p.acts || []).forEach(e => { if(!m[e[0]])m[e[0]] = e; }); }); return m; }
+function netAll(){ const m = {}; NET.log.forEach(e => { if (e) m[e[0]] = e; }); netPeers().forEach(x => { if (x.me||x.p.seed&&x.p.seed!==NET.st.seed||!Object.values(gheVan(NET.st)).includes(x.id)) return; (x.p.acts || []).forEach(e => { if(!m[e[0]])m[e[0]] = e; }); }); return m; }
 /* số thứ tự của bước trong cả ván (vòng, lượt, buổi, lá Sắc Lệnh), luôn tăng: gửi kèm mỗi lệnh để máy kia làm đúng lúc */
 const netStep = () => (S.lui || 0) * 1e5 + (S.round * 8 + S.order.indexOf(S.turn)) * 100 + (S.phase === 'morning' ? 0 : S.phase === 'evening' ? 99 : S.cstep ? 1 : S.turn === 'bird' ? 2 + 2 * COLS.reduce((n, c) => n + S.decree[c].filter(d => d.done).length, 0) + (S.cur ? 1 : 0) : 2);
 async function netReady(e){
@@ -3641,6 +3642,7 @@ function netDo(e){
   try {
     const t = e[1], v = e[2], fake = d => ({target: {closest: () => ({dataset: d})}});
     if (t === 'a' && v === 'end' && e[3] !== undefined && netStep() > e[3]) return;   // buổi này đã tự chuyển rồi
+    if (t === 'tc') return ngoiVao(v);
     if (t !== 'u') luiGhi();
     if (t === 'u') luiVe(v); else if (t === 'sl') doAddDecree(v >> 2, COLS[v & 3]); else if (t === 'nv') lamNV(+v); else if (t === 'uh') doMobilize(+v); else if (t === 'a') sideAct(v); else if (t === 'c') mapClick(v); else if (t === 'h') handAct(v);
     else if (t === 'q') document.getElementById('askBox').onclick(fake({ask: v}));
@@ -3652,7 +3654,57 @@ async function netPump(){
   try { for (;;){ const e = netAll()[NET.applied]; if (!e) break; if (!await netReady(e)) break; netDo(e); NET.log[NET.applied++] = e; if (!GIO.tua) ghiVan(); await sleep(80); } }
   finally { NET.pumping = false; }
 }
-setInterval(() => { if (NET.on && !GIO.tua){ netPump(); if (S && S.over) xoaVan(); } }, 200);
+setInterval(() => { if (NET.on && !GIO.tua){ netPump(); if (S && S.over){ xoaVan(); if (!NET.het){ NET.het = true; netStatus(); } } capGhe(); } veTheCho(); }, 200);
+
+/* ---------- THẾ CHỖ MÁY ----------
+   Ván đang chơi mà còn phe do máy cầm: người vào bằng mã phòng hoặc nút Xem được xem ván, rồi chạm phe của máy để ngồi vào.
+   Chỉ máy của người đang tới lượt mới được xếp ghế, và ghế đổi chủ bằng một bước trong sổ nước đi của ván (như mọi nước khác),
+   nên hai người cùng xin một ghế chỉ một người được, và mọi máy đổi ghế ở đúng cùng một thời điểm.
+   st.seats giữ nguyên ghế lúc đầu để diễn lại ván từ đầu; ai đã thế chỗ ghi ở st.tc. */
+const gheVan = st => Object.assign({}, st.seats, st.tc);
+const gheMay = st => FACS.filter(f => st.act && st.act[f] && !gheVan(st)[f]);
+const choXem = () => { try { return NET.rv >= 12 && !(S && S.over) && localStorage.getItem('pbg-xem') !== '0'; } catch (e){ return false; } };
+/* chủ phòng: có người mới vào xem thì gửi cho họ các nước đã đi, họ nhận xong thì cất */
+function guiVan(){
+  if (!NET.on || !NET.host || !NET.room || (NET.rv || 1) < 12) return;
+  const xin = netPeers().some(x => !x.me && x.p.xin === NET.st.seed), k = !xin ? '' : S.over ? 'het' : String(NET.applied); if (k === (NET.goi || '')) return; NET.goi = k;
+  NET.room.presence({nk: !xin ? null : S.over ? {seed: NET.st.seed, het: 1} : {seed: NET.st.seed, log: NET.log.slice(0, NET.applied), ten: TENP}});
+}
+async function netXem(room, code, st, ticket){
+  if (st.rv > LUATV) throw Error('Ván này dùng bản mới hơn. Tải lại trang rồi vào lại.');
+  if (room.peers().filter(x => !x.sameTab).length >= 8) throw Error('Phòng đã đầy.');
+  const nm = netName(room.id); await room.presence({nm, xem: 1, xin: st.seed, fac: null, ft: 0, host: 0, acts: [], rv: LUATV});
+  const h = await room.waitHost(p => p.host && p.nk && p.nk.seed === st.seed, 15000); if (ticket !== netEpoch) return room.leave();
+  if (!h) throw Error('Chưa nhận được ván đang chơi, thử lại nhé.'); const g = h.presence.nk; if (g.het) throw Error('Ván này vừa chơi xong.');
+  cleanInvite(); NET.vao = true; cheVao('Đang vào xem ván…');
+  try { await dungVan(room, {sid: room.id, code, nm, host: false, st: h.presence.start2 || st, acts: [], log: Array.isArray(g.log) ? g.log : [], ten: g.ten, xem: 1}); }
+  catch (e){ NET.vao = NET.on = NET.started = false; const d = document.getElementById('loading'); if (d) d.remove(); throw e; }
+}
+function xinGhe(f){ if (!NET.room || NET.fac) return; NET.cho = f; NET.room.presence(f ? {ghe: f, gt: Date.now()} : {ghe: null, gt: null}); veTheCho(); }
+/* lúc yên ở ban ngày của người đang tới lượt: không câu hỏi nào đang mở, không cảnh nào đang diễn */
+const gheYen = () => NET.on && !NET.vao && !REPLAY && NET.rv >= 12 && !!NET.fac && !S.over && S.turn === NET.fac && S.phase === 'day' && !dangBayQuan() && !S.pend && !S.pick && !S.choHoi && !S.busy && !S.lock && !VQ.length && !vqBusy && !netPendingRemote();
+function capGhe(){
+  if (!gheYen()) return; const tuoi = NET.room.peers().filter(p => Date.now() - (p.rxAt || 0) < 25000).map(p => (p.presence && p.presence.sid) || p.peer);
+  const x = netPeers().filter(p => !p.me && p.p.xem && tuoi.includes(p.id) && FACS.includes(p.p.ghe) && S.order.includes(p.p.ghe) && S.ai[p.p.ghe]).sort((a, b) => (a.p.gt || 0) - (b.p.gt || 0) || (a.id < b.id ? -1 : 1))[0]; if (!x) return;
+  const v = [x.p.ghe, x.id, clN(x.p.nm) || 'Người chơi'].join('|'), e = [NET.applied++, 'tc', v, netStep()];
+  NET.acts.push(e); NET.log[e[0]] = e; ngoiVao(v); ghiVan(); NET.room.presence({acts: NET.acts.slice()});
+}
+function ngoiVao(v){
+  const [f, sid, ...t] = String(v).split('|'), ten = clN(t.join(' ')) || 'Người chơi'; if (!FACS.includes(f) || !S.ai[f] || !sid) return;
+  const cu = TENP[f] === ten ? 'máy' : tenNg(f), toi = sid === NET.id; S.ai[f] = AIFLAG[f] = false; NET.seats[f] = sid; NET.st.tc = {...NET.st.tc, [f]: sid}; TENP[f] = ten; if (NET.host) NET.room.presence({start2: NET.st});
+  log(`${ten} vào thế chỗ ${cu}, chơi ${FAC[f].name}.`);
+  if (toi && !GIO.tua){ NET.fac = f; NET.cho = null; NET.room.presence({fac: f, ft: Date.now(), seed: NET.st.seed, xem: null, ghe: null, gt: null}); ghiVan(); toast(`Bạn đã vào ghế, chơi ${MENU_F[f][0]}. Chờ tới lượt của phe bạn.`); showTip(f); }
+  else if (!GIO.tua) toast(`${ten} vào thế chỗ ${cu}`);
+  netStatus(); refresh(); fitCam(); cntUpd();
+}
+/* thanh chọn ghế của người đang xem, nằm ở chỗ bài trên tay (người xem không có bài) */
+function veTheCho(){
+  const L = NET.on && S && !NET.fac && !NET.vao && !GIO.tua && !S.over && NET.rv >= 12 && !document.body.classList.contains('inmenu') ? S.order.filter(f => S.ai[f]) : [];
+  let el = document.getElementById('theCho'); document.body.classList.toggle('dangxem', !!L.length); if (!L.length){ if (el) el.remove(); if (!NET.on) NET.cho = null; return; }
+  if (!el){ el = document.createElement('div'); el.id = 'theCho'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Thế chỗ máy'); document.body.append(el); el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) xinGhe(b.dataset.ghe || null); }); }
+  if (NET.cho && !L.includes(NET.cho)){ toast(`Ghế ${FAC[NET.cho].short} vừa có người ngồi`); xinGhe(null); return; }
+  datHTML(el, NET.cho ? `<b>Chờ vào ghế ${FAC[NET.cho].short}…</b><button type="button" class="thoi">Thôi</button>` : `<b>Thế chỗ máy</b>${L.map(f => `<button type="button" data-ghe="${f}" aria-label="Thế chỗ ${tenNg(f)}, chơi ${FAC[f].name}"><img src="${avF(f)}" alt="">${FAC[f].short}</button>`).join('')}`);
+}
 
 /* ---------- VÀO LẠI VÁN SAU KHI TẢI LẠI TRANG ----------
    Mỗi nước đi được ghi lại trên máy này. Tải lại trang thì vào đúng phòng cũ với chỗ ngồi cũ, dựng lại ván từ đầu bằng cùng hạt ngẫu nhiên
@@ -3669,7 +3721,7 @@ function xoaVan(){ try { const k = sessionStorage.getItem('rtb-van'); if (k){ if
 const vanPhong = () => !NET.on && !!NET.van;
 function giuVe(){ try { NET.veLai = sessionStorage.getItem('rtb-van'); sessionStorage.removeItem('rtb-van'); } catch (e){ NET.veLai = null; } }
 function veLai(){ try { sessionStorage.setItem('rtb-van', NET.veLai); history.replaceState(null, '', location.pathname + location.search); } catch (e){ return; } cheVao('Đang vào lại ván…'); henThat(() => location.reload(), 300); }
-function docVan(k){ try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && (v.owner?v.owner===ownerId():k===sessionStorage.getItem('rtb-van')) && v.st && v.st.seats && Object.values(v.st.seats).includes(v.sid) && Array.isArray(v.log) && Array.isArray(v.acts) && /^\d{4}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now() - v.t < VANH) return v; } catch (e){} return null; }
+function docVan(k){ try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && (v.owner?v.owner===ownerId():k===sessionStorage.getItem('rtb-van')) && v.st && v.st.seats && Object.values(gheVan(v.st)).includes(v.sid) && Array.isArray(v.log) && Array.isArray(v.acts) && /^\d{4}$/.test(v.code) && Number.isFinite(v.t) && v.t<=Date.now() && Date.now() - v.t < VANH) return v; } catch (e){} return null; }
 /* đóng hẳn app rồi mở lại: gõ đúng mã phòng thì cũng về lại chỗ cũ, trừ khi chỗ đó đang có người ngồi (mở ở tab khác) */
 function veCho(st){
   let k = null; try { const ai = v => netPeers().find(p => !p.me && p.id === v.sid), L = Object.keys(localStorage).filter(x => x.startsWith(VANK + NET.code + ':')).map(x => [x, docVan(x)]).filter(([, v]) => v && v.st.seed === st.seed), o = L.find(([, v]) => !ai(v)) || L.find(([, v]) => Date.now() - ai(v).t > 15000); k = o && o[0]; if (k) sessionStorage.setItem('rtb-van', k); } catch (e){ return false; }
@@ -3687,10 +3739,10 @@ async function vaoLai(v){
   let phong; NET.vao = true; cheVao('Đang vào lại ván…');
   try {
     phong = await PeerRoom.join('rtb3d-' + v.code, {game:'rung-tranh-ba',session:v.rid});
-    const witness=await phong.waitHost(p=>v.host?(p.seed===v.st.seed||p.start?.seed===v.st.seed||p.start2?.seed===v.st.seed):p.host);
+    const witness=await phong.waitHost(p=>v.host?!p.xem&&(p.seed===v.st.seed||p.start?.seed===v.st.seed||p.start2?.seed===v.st.seed):p.host);
     const p=witness?.presence,st=p?.start2||p?.start;
     if(!p||v.owner&&v.owner!==ownerId()||v.rid&&v.rid!==p._room||p.kick?.includes(v.sid)||
-       (v.host?!Object.values(v.st.seats).includes(p.sid||witness.peer):st?.seed!==v.st.seed||!Object.values(st.seats).includes(v.sid))){
+       (v.host?!Object.values(gheVan(v.st)).includes(p.sid||witness.peer):st?.seed!==v.st.seed||!Object.values(gheVan(st)).includes(v.sid))){
       phong.leave();throw Error('Không xác nhận được ván cũ. Phòng đã đóng hoặc người chơi khác đang mất mạng.');
     }
     if(v.host&&p.host&&st?.seed===v.st.seed){v.host=false;v.st=st;}
@@ -3700,8 +3752,12 @@ async function vaoLai(v){
     if(location.hash==='#go-resume')cleanInvite();
   }
   catch (e){ const d = cheVao('<div>Chưa xác nhận được phiên. Ván có thể đã kết thúc hoặc mất mạng.<br><br><button type="button" class="tbtn pri">Thử lại</button> <button type="button" class="tbtn">Về màn chính</button></div>'), [a, b] = d.querySelectorAll('button'); a.onclick = () => vaoLai(v); b.onclick = () => { NET.vao=false;giuVe(); d.remove(); showMenu(); }; return; }
-  RCHAT = []; NET.room = phong; NET.code = v.code; NET.id = v.sid; NET.host = !!v.host; NET.err = ''; NBL = v.bots || [];
-  const me = {sid: v.sid, nm: v.nm || netName(phong.id), ft: v.ft || 0, fac: FACS.find(f => v.st.seats[f] === v.sid) || null, host: v.host ? 1 : 0, acts: v.acts, rv: LUATV};
+  return dungVan(phong, v);
+}
+/* dựng lại ván từ đầu trong phòng đã nối: cho người về lại chỗ cũ và cho người mới vào xem */
+async function dungVan(phong, v){
+  RCHAT = []; NET.started = false; NET.room = phong; NET.code = v.code; NET.id = v.sid; NET.host = !!v.host; NET.err = ''; NBL = v.bots || [];
+  const me = {sid: v.sid, nm: v.nm || netName(phong.id), ft: v.ft || 0, fac: FACS.find(f => gheVan(v.st)[f] === v.sid) || null, host: v.host ? 1 : 0, acts: v.acts, rv: LUATV, ...(v.xem ? {xem: 1, xin: null} : {})};
   if (v.host) Object.assign(me, {bots: NBL, botn: v.botn || []}, (v.st.rv || 1) > 1 ? {start2: v.st} : {start: v.st});
   await phong.presence(me);
   roomOff(); GIO.t = performance.now(); GIO.tua = true; GIO.hang = [];
@@ -3709,7 +3765,7 @@ async function vaoLai(v){
   finally { GIO.lech = GIO.t - gioThat.now(); GIO.tua = false; GIO.hang.forEach(j => { if (!j.bo) j.that = henThat(j.fn, j.luc - GIO.t); }); GIO.hang = []; }
   { const b = document.getElementById('askBox'); if (b.classList.contains('on') && HOI) b.classList.toggle('an', NET.fac !== HOI.f); }
   NET.vao = false; phong.onPeers(()=>{if(NET.room===phong)netOnPeers()}); ghiVan(); document.getElementById('log').scrollTop = 1e6; refresh(); fitCam(true); cntUpd();
-  moMan(); toast('Đã vào lại ván');
+  moMan(); toast(v.xem ? 'Bạn đang xem ván. Chạm một phe của máy để thế chỗ.' : 'Đã vào lại ván');
 }
 /* chạy giờ ảo tới khi diễn hết các nước đã có và ván đứng chờ một người chơi thật */
 async function tuaToi(fac){
@@ -3741,7 +3797,7 @@ function rzNames(){ const Z = ZBR(); if (Z && !RZN.length) RZN = Z.shuffle().sli
 const TENP = {};
 function tenNg(f){
   if (NET.on){ const id = NET.seats && NET.seats[f]; if (TENP[f]) return TENP[f]; const ps = netPeers(); let n = '';
-    if (id) n = (ps.find(x => x.id === id) || {p: {}}).p.nm; else { const h = ps.find(x => x.p.host), L = h && Array.isArray(h.p.botn) ? h.p.botn : [], k = FACS.filter(x => NET.seats && !NET.seats[x] && S.order.includes(x)).indexOf(f); n = L[k]; }
+    if (id) n = (ps.find(x => x.id === id) || {p: {}}).p.nm; else { const h = ps.find(x => x.p.host), L = h && Array.isArray(h.p.botn) ? h.p.botn : [], k = FACS.filter(x => NET.st && !NET.st.seats[x] && S.order.includes(x)).indexOf(f); n = L[k]; }
     n = clN(n); if (n) TENP[f] = n; return n || (id ? 'Người chơi' : 'Máy'); }
   if (!S.ai[f]){ let n = ''; try { n = clN(localStorage.getItem('bg-name')); } catch (e){} return n || 'Bạn'; }
   return clN(rzNames()[FACS.filter(x => S.ai[x] && S.order.includes(x)).indexOf(f)]) || 'Máy';
@@ -3824,7 +3880,7 @@ function phongMoi(){ xongVan(); NBL = []; NKICK.clear(); showMenu(); netClick('m
 /* Chơi lại khi online: cả bàn cùng tính ra một mã phòng mới từ ván vừa xong, ai bấm Chơi lại cũng gặp nhau ở đó, giữ phe cũ.
    Chủ phòng cũ vẫn làm chủ; chủ không quay lại thì người đứng đầu trong những người đã vào làm chủ thay. */
 async function choiLaiOnline(){
-  const st = NET.st, f = NET.fac, chu = NET.host, bots = FACS.filter(x => st.act && st.act[x] && !st.seats[x]).map(x => (st.lv && st.lv[x]) || 'med'); let ma = 1000 + st.seed % 9000; if (String(ma) === NET.code) ma = 1000 + (ma + 1) % 9000;
+  const st = NET.st, f = NET.fac, chu = NET.host, bots = gheMay(st).map(x => (st.lv && st.lv[x]) || 'med'); let ma = 1000 + st.seed % 9000; if (String(ma) === NET.code) ma = 1000 + (ma + 1) % 9000;
   xongVan(); NKICK.clear(); NBL = bots; showMenu(); NET.mapLai = bdOK(st.map); await netJoin(String(ma), chu); if (!NET.room) return;
   NET.lai = {hang: chu ? 0 : f ? 1 + FACS.indexOf(f) : 9, tu: Date.now()}; NET.room.presence(Object.assign({hang: NET.lai.hang, bots: NBL}, f ? {fac: f, ft: Date.now()} : {})); const phong = NET.room;
   for (let i = 0; i < 400 && NET.room === phong && !NET.on; i++){ await sleep(1500); if (NET.room === phong && !NET.on) giuChu(); }
@@ -5395,7 +5451,7 @@ renderer.setAnimationLoop(() => {
 
 if (!LITE) await loadSkins();
 fitCam(true); newGame();
-side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); const VANDO = (() => { try { const k = sessionStorage.getItem('rtb-van')||(location.hash==='#go-resume'?localStorage.getItem('rtb-last'):null); return k && (!location.hash||location.hash==='#go-resume') && typeof PeerRoom !== 'undefined' ? docVan(k) : null; } catch (e){ return null; } })(); if (VANDO) document.body.classList.add('inmenu'); else showMenu(); let doiPhong = null; { const gh = (location.hash || '').match(/^#go-(local|create|rules)$/); const dest=location.hash.match(/^#p-(\d{4})$/);
+side.style.display = 'none'; document.getElementById('sideOpen').style.display = 'block'; refresh(); if (LITE) applyLite(); const VANDO = (() => { try { const k = sessionStorage.getItem('rtb-van')||(location.hash==='#go-resume'?localStorage.getItem('rtb-last'):null); return k && (!location.hash||location.hash==='#go-resume') && typeof PeerRoom !== 'undefined' ? docVan(k) : null; } catch (e){ return null; } })(); if (VANDO) document.body.classList.add('inmenu'); else showMenu(); let doiPhong = null; { const gh = (location.hash || '').match(/^#go-(local|create|rules)$/); const dest=location.hash.match(/^#[ps]-(\d{4})$/);
   if(dest){netJoin(dest[1],false,true);doiPhong=()=>!!NET.room||!!NET.err&&NET.err!=='Đang kết nối…'}
   else if(gh){ if (gh[1] === 'local') menuStep('bot'); else if (gh[1] === 'create'){ const b = menuEl.querySelector('[data-m="n:mk"]'); if (b) b.click(); doiPhong = () => document.body.classList.contains('wroom') || (NET.err && NET.err !== 'Đang kết nối…'); } else menuStep('guide'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e){} } else if (!location.hash && !VANDO&&!location.search.includes('iv=')&&!docVan(localStorage.getItem('rtb-last'))) menuStep('bot'); }
 setTimeout(() => { if (gameStarted || paradeOn) return; try { startParade(); setTimeout(() => { if (paradeOn) stopParade(); }, 60000); } catch (e){ console.warn(e); } }, 1500);

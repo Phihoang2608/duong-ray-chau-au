@@ -1103,3 +1103,11 @@ body.uhto #hand .cd.keo{touch-action:none;cursor:grab}
 @media(prefers-reduced-motion:reduce){#hint .ht .kv{animation:none}}
 /* nút nhắn tin chung của web: đang chơi thì cất đi như các game khác, vì nó nằm đè lên nút Đánh. Ra màn chính lại có */
 body.playing:not(.inmenu) #msr-bub,body.playing:not(.inmenu) #msr-peek{display:none!important}
+/* người đang xem ván: thanh chọn phe của máy để thế chỗ, nằm ở chỗ bài trên tay (người xem không có bài) */
+#theCho{position:fixed;z-index:16;left:50%;bottom:calc(14px*var(--k) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:calc(9px*var(--k));max-width:calc(100vw - 230px*var(--k));padding:calc(8px*var(--k)) calc(12px*var(--k)) calc(11px*var(--k));border-radius:20px;background:var(--nen);color:var(--muc);font:800 calc(15px*var(--k))/1.2 var(--chu);white-space:nowrap;box-shadow:0 0 0 3px #fff,0 6px 16px rgba(10,30,10,.4)}
+#theCho button{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:4px 14px 4px 6px;border:0;border-radius:16px;font:inherit;color:#fff;background:linear-gradient(#6cc94b,#43a02c);box-shadow:0 4px 0 #2c7a1c;cursor:pointer}
+#theCho button:hover{background:linear-gradient(#7ad659,#4bad33)}
+#theCho button:focus-visible{outline:3px solid #2f7d32;outline-offset:2px}
+#theCho button.thoi{padding-inline:18px}
+#theCho img{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#fffdf6}
+body.dangxem #toast{bottom:calc(92px*var(--k))}
