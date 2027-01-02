@@ -25,7 +25,7 @@ test('rung-tranh-ba – vào xem ván đang chơi rồi thế chỗ máy, cả p
   const anh = (p, n) => p.screenshot({ path: `.out/visual/rtb-the-cho-${n}.png` });
   /* tới ban ngày của chủ phòng, ván đứng yên chờ người */
   await toi([m], a => a.yen && a.f === 'cat' && a.ph === 'day' && a.nx, 240_000, 'ban ngày của Mèo');
-  const rao = () => JSON.parse([...broker.ret].find(([t]) => t.includes('v3hub/rooms/rtb3d-' + ma))?.[1] || '{}'); expect([rao().open, rao().w, rao().n], 'sảnh chính hiện nút Xem cho phòng này').toEqual([false, 1, 1]);
+  const rao = () => JSON.parse([...broker.ret.values()].find(x => x.t.includes('v3hub/rooms/rtb3d-' + ma))?.m || '{}'); expect([rao().open, rao().w, rao().n], 'sảnh chính hiện nút Xem cho phòng này').toEqual([false, 1, 1]);
   /* hai người vào lúc ván đang chơi: một bằng mã phòng, một bằng nút Xem ở sảnh */
   await v.goto('/games/rung-tranh-ba/#x'); await v.waitForSelector('#rcode', { timeout: 60000, state: 'attached' }); await dep(v); await v.waitForTimeout(1500); await v.evaluate(x => { document.querySelector('#rcode').value = x; document.querySelector('[data-m="n:jn"]').click(); }, ma);
   await k.goto('/games/rung-tranh-ba/#s-' + ma);
