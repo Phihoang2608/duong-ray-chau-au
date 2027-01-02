@@ -5,6 +5,8 @@
    Không nối thẳng máy với máy nên mạng 4G hay Wi-Fi đều vào được; tạm thoát ra Zalo rồi quay lại vẫn tự nối lại. */
 const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const PeerRoom = {
+  /* Lời mời gửi đích danh một tài khoản: phải chờ web nhận xong tài khoản rồi mới so, không thì mạng chậm là lời mời đúng bị báo "sai tài khoản". Đăng nhập hỏng hoặc quá giờ thì thôi chờ. */
+  choTK(ms=20000){ return new Promise(res=>{ const t0=Date.now(); (function w(){ const P=window.PBG; if((P&&(P.authKnown||P.fbFail))||Date.now()-t0>ms) return res(); setTimeout(w,120); })(); }); },
   join(name, opts){ return PeerRoom._waitMqtt().then(()=>PeerRoom._join(name, opts)); },
   _waitMqtt(){ return new Promise(res=>{ if(typeof mqtt!=='undefined'||window.PBG_WS) return res(); let n=0; const iv=setInterval(()=>{ if(typeof mqtt!=='undefined'||++n>60){ clearInterval(iv); res(); } },200); }); },
   _join(name, opts){
@@ -15,11 +17,11 @@ const PeerRoom = {
       const base = 'duongraychauau/v3/' + channelName + '/p/';
       const myId = 'u' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
       const sources=new Map(), waits=new Set();
-      const S = { members:Object.create(null), ts:Object.create(null), rx:Object.create(null), handlers:[], last:[], me:{}, done:false, clients:[], hb:null, closed:false, echo:0 };
+      const S = { members:Object.create(null), ts:Object.create(null), goc:Object.create(null), rx:Object.create(null), handlers:[], last:[], me:{}, done:false, clients:[], hb:null, closed:false, echo:0 };
       /* rxAt: lúc MÁY MÌNH nhận tin gần nhất của từng người. updatedAt là giờ trên máy NGƯỜI GỬI, đồng hồ hai máy lệch nhau vài giây là tính sai "bao lâu rồi chưa thấy" */
       const emit = ()=>{ if(S.closed) return;
         const now = Date.now();
-        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; delete S.rx[id];sources.delete(id); } });
+        Object.keys(S.members).forEach(id=>{ if (id!==myId && now-(S.ts[id]||0) > 40000){ delete S.members[id]; delete S.ts[id]; delete S.goc[id]; delete S.rx[id];sources.delete(id); } });
         S.members[myId] = S.me;
         S.last = Object.keys(S.members).filter(id=>!api.session||!S.members[id]._room||S.members[id]._room===api.session).map(id=>Object.freeze({ peer:id, presence:S.members[id]||{}, sameTab:id===myId, isMe:id===myId, kind:'viewer', by:null, guest:false, updatedAt:S.ts[id]||now, rxAt:S.rx[id]||now }));
         S.handlers.forEach(h=>{ try{ h({peers:S.last, joined:[], left:[], updated:[]}); }catch(e){ console.error(e); } });
@@ -36,14 +38,14 @@ const PeerRoom = {
         waitHost(test,ms=opts?.cho||16000){
           return new Promise(resolve=>{
             let off=()=>{},timer,probeT,retryT;
-            const finish=value=>{clearTimeout(timer);clearTimeout(probeT);clearTimeout(retryT);off();waits.delete(cancel);resolve(value)};
+            const finish=value=>{clearTimeout(timer);clearTimeout(probeT);clearInterval(retryT);off();waits.delete(cancel);resolve(value)};
             // Some brokers do not deliver retained snapshots after reconnect. Request
             // the live host's latest snapshot without registering a guest or changing state.
             const probe=()=>{if(S.closed)return;const msg=JSON.stringify({_probe:1,_game:opts?.game,_room:api.session||undefined,_ts:Date.now()});
               S.clients.forEach(c=>{if(c.connected)c.publish(base+myId,msg,{retain:false,qos:0});});};
             const cancel=()=>finish(null);
             if(S.closed) return cancel();
-            waits.add(cancel);timer=setTimeout(cancel,ms);probeT=setTimeout(probe,100);retryT=setTimeout(probe,2500);
+            waits.add(cancel);timer=setTimeout(cancel,ms);probeT=setTimeout(probe,100);retryT=setInterval(probe,2500); /* hỏi lại suốt lúc chờ: chủ phòng vừa nối lại hoặc đang giật vẫn kịp trả lời */
             off=api.onPeers(({peers})=>{
               const h=peers.filter(p=>!p.sameTab && Date.now()-p.rxAt<25000 && test(p.presence))
                 .sort((a,b)=>b.updatedAt-a.updatedAt)[0];
@@ -71,7 +73,9 @@ const PeerRoom = {
         const txt = buf ? buf.toString() : '';
         if (!txt){ const seen=sources.get(id); if(seen){seen.delete(source);if(seen.size)return;sources.delete(id);} delete S.members[id]; delete S.rx[id]; emit(); return; }
         try{ const p=JSON.parse(txt); if (!p || typeof p!=='object') return; const t=+p._ts||0;
-          if(!Number.isFinite(t)||Date.now()-t>40000||t>Date.now()+30000)return;
+          /* Tin đang phát (không phải tin giữ sẵn) thì vừa mới gửi: nhận dù đồng hồ máy kia nhanh hay chậm mấy phút, và tính tuổi theo giờ máy mình. Tin giữ sẵn mới phải so giờ để bỏ tin cũ. */
+          const moi=!!pk&&pk.retain===false;
+          if(!Number.isFinite(t)||!moi&&(Date.now()-t>40000||t>Date.now()+30000))return;
           if(opts?.game && p._game && opts.game!==p._game)return;
           if(!p._game && opts?.game && /^(tl|bm)-/.test(name))return;
           if(api.session && p._room && api.session!==p._room)return;
@@ -83,8 +87,8 @@ const PeerRoom = {
           }
           if(!sources.has(id))sources.set(id,new Set());
           sources.get(id).add(source);
-          if(t<=(S.ts[id]||0))return;
-          delete p._ts; S.members[id]=p; S.ts[id]=t; S.rx[id]=(pk&&pk.retain)?Math.min(Date.now(),Math.max(S.rx[id]||0,t)):Date.now(); emit();  /* tin giữ sẵn trên máy chủ (retain) là tin CŨ: không coi là vừa nghe thấy */ }catch(e){}
+          if(t<=(S.goc[id]||0))return;
+          delete p._ts; S.members[id]=p; S.goc[id]=t; S.ts[id]=moi?Date.now():t; S.rx[id]=(pk&&pk.retain)?Math.min(Date.now(),Math.max(S.rx[id]||0,t)):Date.now(); emit();  /* tin giữ sẵn trên máy chủ (retain) là tin CŨ: không coi là vừa nghe thấy */ }catch(e){}
       };
       (window.pbgBrokers?pbgBrokers(BROKERS):BROKERS).forEach((url,i)=>{
         let c; try{ c = (window.pbgConnect||mqtt.connect.bind(mqtt))(url, { clientId:myId+'_'+i, clean:true, keepalive:30, reconnectPeriod:3000, connectTimeout:7000,

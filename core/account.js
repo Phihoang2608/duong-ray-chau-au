@@ -751,7 +751,7 @@
     for(const o of sessions.values()){
       if(o.id!==id||Date.now()-o.ts>TTL)continue;
       const key=o.tb||'legacy', prev=tabs.get(key);
-      if(!prev||o.ts>prev.ts)tabs.set(key,o);
+      if(!prev||(o.goc||o.ts)>(prev.goc||prev.ts))tabs.set(key,o);
     }
     for(const o of tabs.values()){
       const score=x=>x.pl===2?3:x.pl?2:x.code?1:0;
@@ -821,14 +821,14 @@
         });
         c.on('close',()=>{c._dang=0;c._active=false;if(epoch===generation)primary()});
         c.on('error',()=>{});
-        c.on('message',(t,b)=>{
+        c.on('message',(t,b,pk)=>{
           if(epoch!==generation)return;
           const m=b.toString();
           if(c!==P.mq&&!t.startsWith(TP+'on/')){
             if(t!==TP+'u/'+P.myId)return;
             try{if(JSON.parse(m).t!=='inv')return}catch(e){return}
           }
-          onMsg(t,m,i);
+          onMsg(t,m,i,!!pk&&pk.retain===false);
         });
       });
       if(P._iv)return;
@@ -839,7 +839,7 @@
     }
     if(window.mqtt)go();else load('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js').then(go).catch(()=>{});
   }
-  function onMsg(t,m,source){
+  function onMsg(t,m,source,moi){
     try{ if(P.msgrMsg&&P.msgrMsg(t,m)) return; }catch(e){ console.warn(e); }
     if(t===TP+'chat'||t===TP+'chathist'){ let d; try{ d=JSON.parse(m); }catch(e){ return; } let ch=false; (Array.isArray(d)?d:[d]).forEach(x=>{ if(addChat(x,t===TP+'chat')) ch=true; }); if(ch) drawChat(); return; }
     if(t.startsWith(TP+'on/')){
@@ -847,7 +847,8 @@
       if(!id||Object.prototype.hasOwnProperty.call(Object.prototype,id))return;
       if(!m){if(sessions.delete(key))setTimeout(()=>reconcile(id),4000);return}
       let o;try{o=JSON.parse(m)}catch(e){return}
-      if(!o||o.id!==id||tab&&o.tb!==tab||o.uid&&o.uid!==id||!Number.isFinite(o.ts)||Date.now()-o.ts>TTL||o.ts>Date.now()+30000||sessions.get(key)?.ts>o.ts)return;
+      if(!o||o.id!==id||tab&&o.tb!==tab||o.uid&&o.uid!==id||!Number.isFinite(o.ts)||!moi&&(Date.now()-o.ts>TTL||o.ts>Date.now()+30000)||sessions.get(key)?.goc>o.ts)return;
+      o.goc=o.ts; if(moi)o.ts=Date.now();   /* tin vừa phát: tính theo giờ máy mình, đồng hồ hai máy lệch nhau vẫn thấy nhau */
       if(id===P.myId){P._echo=Date.now();vanNghe(o)}
       sessions.set(key,o);o=selectLive(id);
       if(!o)return;
@@ -860,6 +861,8 @@
         else note({av:o.av,uid:o.uid,html:`<b>${esc(o.name)}</b> vừa vào ${where}`,k:'on'}); }
       fab(); drawDr(); return; }
     let msg; try{ msg=JSON.parse(m); }catch(e){ return; }
+    /* lời mời vừa phát tới mà giờ hai máy lệch: đổi hạn sang giờ máy mình, vẫn đúng 2 phút */
+    if(moi&&msg?.t==='inv'&&Number.isFinite(msg.sent)&&Number.isFinite(msg.expires)&&Math.abs(Date.now()-msg.sent)>10000){ const d=Date.now()-msg.sent; msg.sent+=d; msg.expires+=d; }
     if(msg?.t==='inv'){try{if(t!==TP+'u/'+P.myId||!validateInvite(msg))return}catch(e){return}}
     if(/^hen/.test(msg.t)||msg.t==='inv'&&P.dangVan()>=2){ if(P.hen) P.hen.onMsg(msg); else (P.henQ=P.henQ||[]).push(msg); }
     else if(msg.t==='inv'){ note({av:msg.av,html:`<b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})`,link:msg.link,k:'inv'}); toast(`${avHTML(msg.av,'sm')} <span><b>${esc(msg.name)}</b> mời bạn chơi <b>${esc(msg.title||'')}</b> (phòng ${esc(msg.code||'')})</span>`,20000,[{t:'Vào chơi',cls:'g',f:()=>{ P.go(msg.link); }},{t:'Để sau'}]); }

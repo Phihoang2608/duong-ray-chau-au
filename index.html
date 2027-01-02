@@ -2451,17 +2451,17 @@ function connect(){
     let c; try{ c=(window.pbgConnect||mqtt.connect.bind(mqtt))(u,{clientId:MYID+'_'+i,clean:true,keepalive:30,reconnectPeriod:4000,connectTimeout:7000,will:{topic:OTOPIC+MYID,payload:'',retain:true,qos:0}}); }catch(e){ return; }
     CLIENTS.push(c);
     c.on('connect',()=>{ c.subscribe(TOPIC+'+'); c.subscribe(OTOPIC+'+'); pubMe(); if(!any){ any=true; const l=$('#live'); if(l){ l.classList.remove('off'); l.innerHTML='<i></i><span>Trực tiếp</span>'; } } });
-    c.on('message',(topic,buf)=>{
+    c.on('message',(topic,buf,pk)=>{ const moi=!!pk&&pk.retain===false; /* tin vừa phát: tính theo giờ máy mình (core/room.js) */
       const txt=buf?buf.toString():'';
-      if(topic.startsWith(OTOPIC)){ const id=topic.slice(OTOPIC.length); if(!txt){ delete ONLINE[id]; renderRooms(); return; } try{ const p=JSON.parse(txt); if(p&&typeof p.name==='string'){ p._ts=+p._ts||0; ONLINE[id]=p; renderRooms(); } }catch(e){} return; }
+      if(topic.startsWith(OTOPIC)){ const id=topic.slice(OTOPIC.length); if(!txt){ delete ONLINE[id]; renderRooms(); return; } try{ const p=JSON.parse(txt); if(p&&typeof p.name==='string'){ p._ts=moi?Date.now():+p._ts||0; ONLINE[id]=p; renderRooms(); } }catch(e){} return; }
       if(!topic.startsWith(TOPIC))return;
       const key=topic.slice(TOPIC.length);
       const sources=roomSources.get(key)||new Set();
       if(!txt){sources.delete(i);if(sources.size)return;roomSources.delete(key);delete ROOMS[key];renderRooms();return;}
       try{ const r=JSON.parse(txt); if(!r||typeof r!=='object'||typeof r.code!=='string') return; r._ts=+r._ts||0;
-        if(!/^[A-Z0-9]{4,6}$/.test(r.code)||!GAMES.some(g=>g.id===r.g)||!Number.isFinite(r._ts)||Date.now()-r._ts>45000||r._ts>Date.now()+30000)return;
+        if(!/^[A-Z0-9]{4,6}$/.test(r.code)||!GAMES.some(g=>g.id===r.g)||!Number.isFinite(r._ts)||!moi&&(Date.now()-r._ts>45000||r._ts>Date.now()+30000))return;
         sources.add(i);roomSources.set(key,sources);
-        if(ROOMS[key]&&ROOMS[key]._ts>=r._ts)return; const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
+        if(ROOMS[key]&&ROOMS[key]._goc>=r._ts)return; r._goc=r._ts; if(moi)r._ts=Date.now(); const isNew=!ROOMS[key]; ROOMS[key]=r; renderRooms();
         if(isNew&&r.open&&!r.hide&&Date.now()-PAGE_T>4000&&Date.now()-r._ts<60000&&(+r.n||0)<(+r.max||5)&&window.PBG&&PBG.note&&!(PBG.room&&PBG.room.id===r.g&&PBG.room.code===r.code)){ const g=GAMES.find(x=>x.id===r.g); if(g){ const left=(+r.max||5)-(+r.n||0);
           PBG.note({av:'🎲',html:`<b>${esc(clean(r.host)||'Một người chơi')}</b> vừa mở phòng <b>${esc(g.title)}</b> (mã ${esc(r.code)}), còn ${left} chỗ trống. Vào chơi cùng không?`,link:gameUrl(r.g,r.code,false),k:'room'}); } } }catch(e){}
     });
